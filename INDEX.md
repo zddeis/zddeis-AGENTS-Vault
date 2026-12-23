@@ -33,6 +33,8 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 
 - `Docs/tools/roblox-studio-plugins/README.md` — Roblox Studio plugin tooling: workspaces (RoadBuilder V2.0, PluginTemplate), plugins folder, workflow overview.
 - `Docs/tools/roblox-studio-plugins/build-and-install.md` — Rojo/Wally/Rokit build & install pipeline, commands, verification, caveats.
+- `Docs/tools/git/README.md` — Git tool guide: vault repo/remote, rules, common commands, safe recovery.
+- `Docs/tools/git/commit-messages.md` — custom commit message structure, types, scopes, rules, examples.
 
 ### Guides (on demand)
 
