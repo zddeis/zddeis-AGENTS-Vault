@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "vault": "~/projects/zddeis-AGENTS-Vault",
+  "sections": {
+    "Rules": {
+      "description": "Short, always-on behavioural rules loaded into every session.",
+      "path": "Rules",
+      "activation": "instructions",
+      "glob": "Rules/rule-*.md",
+      "contract": "Rules/README.md"
+    },
+    "Docs": {
+      "description": "Reference docs: cross-project docs are always loaded globally; shared guides, tool docs, and project profiles are on-demand.",
+      "path": "Docs",
+      "activation": "instructions+on-demand",
+      "glob": "Docs/cross-project/*.md",
+      "contract": "Docs/README.md"
+    },
+    "Skills": {
+      "description": "Agent skills discovered by OpenCode using this directory as a global skill source root.",
+      "path": "Skills",
+      "activation": "skills",
+      "contract": "INDEX.md"
+    },
+    "MCPs": {
+      "description": "MCP connection guides and wiring recipes. Live configuration is not auto-loaded from the vault.",
+      "path": "MCPs",
+      "activation": "on-demand",
+      "contract": "MCPs/README.md"
+    }
+  },
+  "wiring": {
+    "global_config": "~/.config/opencode/opencode.json",
+    "agents_symlink": "~/.config/opencode/AGENTS.md",
+    "agents_target": "AGENTS.md",
+    "skills": [
+      "Skills"
+    ],
+    "instructions": [
+      "Rules/rule-*.md",
+      "Docs/cross-project/*.md"
+    ]
+  },
+  "conventions": {
+    "skill_id_pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+    "skill_id_max_length": 64,
+    "project_docs_dir": "Docs/projects",
+    "project_template": "Docs/projects/_TEMPLATE.md",
+    "project_template_dir": "Docs/projects/_TEMPLATE",
+    "mcp_doc": "SETUP.md"
+  }
+}

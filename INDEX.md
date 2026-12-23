@@ -1,0 +1,92 @@
+# Vault Index
+
+Single entry point for agents. Sections are top-level folders; items are listed below. Keep this file, `vault.json`, and the section contracts in sync whenever adding, changing, removing, or renaming anything.
+
+Machine-readable sections and wiring: `vault.json`.
+
+## Sections
+
+| Section | Folder | What it's for | Activation |
+| --- | --- | --- | --- |
+| Rules | `Rules/` | Short, normative, always-on rules | Every `Rules/rule-*.md` is loaded globally via `instructions` |
+| Docs | `Docs/` | Reference docs and project profiles | `Docs/cross-project/*.md` loaded globally; `Docs/projects/*.md` on demand |
+| Skills | `Skills/` | Reusable agent procedures | `Skills/` is a global OpenCode skill source root |
+| MCPs | `MCPs/` | MCP connection guides and recipes | Not auto-loaded; follow `SETUP.md` and wire live config |
+
+Future sections are allowed: add a folder + contract, add the section to `vault.json`, wire it if it needs global loading, and add a row here.
+
+## Rules
+
+- `Rules/rule-core.md` — core cross-project working rules.
+- `Rules/rule-question-mode.md` — answer yes/no first with a short current-state description, ask if they want changes; don't implement unless asked.
+- `Rules/rule-project-docs.md` — if a project has no vault profile yet, ask if they want project docs created; create minimal profile + INDEX entry only if yes.
+- `Rules/rule-tool-docs.md` — read `Docs/tools/<tool>/` before setup/build/install; link tool docs from project profiles.
+- `Rules/rule-no-commits.md` — never `git commit`/rewrite history/push unless the user explicitly asks.
+
+## Docs
+
+### Cross-project (always loaded globally)
+
+- `Docs/cross-project/environment.md` — host, agent stack, and Roblox Wine environment facts (local-only; gitignored).
+
+### Tools (on demand)
+
+- `Docs/tools/roblox-studio-plugins/README.md` — Roblox Studio plugin tooling: workspaces (RoadBuilder V2.0, PluginTemplate), plugins folder, workflow overview.
+- `Docs/tools/roblox-studio-plugins/build-and-install.md` — Rojo/Wally/Rokit build & install pipeline, commands, verification, caveats.
+
+### Guides (on demand)
+
+- `Docs/guides/project-documentation.md` — project documentation architecture guide (tree, scale tiers, decision records, runbooks, big-project patterns).
+- `Docs/guides/agent-swarm-coordination.md` — multi-agent swarm guide (roles, messaging vs file bus, doc ownership, locks, handoff/conflict handling).
+
+### Projects (on demand)
+
+Two supported forms (personal profiles are local-only and gitignored):
+- **Single file:** `Docs/projects/<Project>.md` — small projects; template `Docs/projects/_TEMPLATE.md`.
+- **Folder:** `Docs/projects/<Project>/README.md` — entry point/index for larger projects, plus topic `.md` files in the folder; template `Docs/projects/_TEMPLATE/`.
+
+## Skills
+
+`Skills/` is the global OpenCode skill source root. Subfolders are grouping categories — the skill ID is the folder containing `SKILL.md` (e.g. `Skills/external/unslop/SKILL.md` → ID `unslop`).
+
+### Top-level (vault meta)
+
+- `Skills/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
+
+### `external/` — imported / third-party skills
+
+- `Skills/external/find-skills/SKILL.md` — discover/install skills from the open agent skills ecosystem. Imported from `~/.agents/skills/find-skills`.
+- `Skills/external/effect/SKILL.md` — Effect v4 / effect-smol TypeScript patterns (repo-oriented; imported from `projects/opencode/.opencode/skills/effect`).
+- `Skills/external/unslop/SKILL.md` — redesign AI-looking UI into a designed interface; includes references/images/scripts (CC-BY-4.0; imported from `projects/TheOdinProject/.opencode/skills/unslop`).
+- `Skills/external/code-quality/SKILL.md` — code quality report for an `orchestrator/` folder using `npm run check:all` (frontmatter name `orchestrator-code-quality`; imported from `projects/job-ops/.opencode/skills/code-quality`).
+- `Skills/external/frontend-design/SKILL.md` — distinctive, production-grade frontend design; includes reference docs (imported from `projects/job-ops/.agents/skills/frontend-design`).
+- `Skills/external/design-principles/SKILL.md` — precise, minimal design system for dashboards/admin UIs (imported from `projects/job-ops/.codex/skills/design-principles`).
+
+### `personal/` — user-authored skills
+
+- Reserved for skills you create: `Skills/personal/<skill-id>/SKILL.md`. Empty for now (`.gitkeep`).
+
+## MCPs
+
+- `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
+- `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
+- `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats.
+
+## Global wiring
+
+Managed from `vault.json` by `scripts/wire.py`:
+
+- `~/.config/opencode/AGENTS.md` → symlink to `<vault>/AGENTS.md`
+- `~/.config/opencode/opencode.json`:
+  - `skills`: `~/projects/zddeis-AGENTS-Vault/Skills`
+  - `instructions`: `~/projects/zddeis-AGENTS-Vault/Rules/rule-*.md`, `~/projects/zddeis-AGENTS-Vault/Docs/cross-project/*.md`
+
+Project-level wiring is documented per project in `Docs/projects/`; the vault does not mutate project repos automatically.
+
+## Maintenance
+
+- `SETUP.md` — fresh machine / clone / fresh `git init` / move / re-wire runbook.
+- `./bootstrap.sh` — wire global config + AGENTS symlink, then validate.
+- `python3 scripts/wire.py --check` — verify wiring only.
+- `python3 scripts/validate.py` — validate structure, skills, contracts, and wiring.
+- Use the `agent-vault` skill for all vault workflows.

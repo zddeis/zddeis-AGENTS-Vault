@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Temp/backup files
+*.bak
+*.tmp
+*.swp
+.DS_Store
+
+# Personal project profiles stay local; only templates are tracked.
+# A project profile can be a single file: Docs/projects/<Project>.md
+# or a folder for larger projects:  Docs/projects/<Project>/README.md (+ topic .md files)
+/Docs/projects/*
+!/Docs/projects/_TEMPLATE.md
+!/Docs/projects/_TEMPLATE/
+!/Docs/projects/_TEMPLATE/**
+
+# Cross-project docs contain machine/host-specific facts; keep local.
+/Docs/cross-project/*
