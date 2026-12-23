@@ -49,6 +49,12 @@ For full steps see `SETUP.md`. Short version:
 2. Add an entry under `## Docs` → `### Cross-project` in `INDEX.md`.
 3. `python3 scripts/validate.py`; reload config so the new glob match loads.
 
+### Add/change a style doc (on demand)
+
+1. Create/edit `Docs/styles/<style-id>.md` using `Docs/styles/_TEMPLATE.md` (tokens, typography, layout, components, CSS snippet, do/don't, usage prompt).
+2. Add/update its entry under `## Docs` → `### Style docs` in `INDEX.md`.
+3. `python3 scripts/validate.py`.
+
 ### Add/change a tool doc (on demand)
 
 1. Create/edit under `Docs/tools/<tool>/` (`README.md` as overview + topic files like `build-and-install.md`).
@@ -85,11 +91,11 @@ See `Docs/guides/project-documentation.md` for the scaling architecture (single 
 ### Add a skill
 
 1. Choose a unique lowercase kebab-case ID (`^[a-z0-9]+(-[a-z0-9]+)*$`, <= 64 chars), e.g. `my-skill`, and a category folder:
-   - `Skills/agent-vault/` — only the top-level vault meta skill (special case, keep as-is).
+   - `Skills/vault/<id>/` — vault-owned skills (e.g. `agent-vault`, `agent-panels`).
    - `Skills/external/<id>/` — imported/third-party skills.
    - `Skills/personal/<id>/` — skills you author yourself.
    - New grouping categories are allowed (e.g. `Skills/<category>/<id>/SKILL.md`); they only organize files, and the ID stays the folder containing `SKILL.md`.
-2. Create `Skills/<category>/<id>/SKILL.md` (or `Skills/<id>/SKILL.md` for top-level):
+2. Create `Skills/<category>/<id>/SKILL.md` (or `Skills/<id>/SKILL.md` for a top-level skill):
    - YAML frontmatter with `name` and a clear `description` (this is how OpenCode advertises it).
    - Body: when to use, required reading, workflow, verification.
    - Optional `references/*.md`, `scripts/`, templates beside `SKILL.md`; paths inside the skill are relative to its directory. Supporting files load only when the skill tells the agent to read them.
@@ -101,7 +107,7 @@ Do **not** place markdown files directly in `Skills/` root; they would be regist
 
 ### Change a skill
 
-1. Edit the skill's `SKILL.md` and supporting files (path shown in `INDEX.md`, e.g. `Skills/personal/<id>/` or `Skills/external/<id>/`).
+1. Edit the skill's `SKILL.md` and supporting files (path shown in `INDEX.md`, e.g. `Skills/vault/<id>/`, `Skills/personal/<id>/`, or `Skills/external/<id>/`).
 2. Keep ID/path stable unless intentionally renaming (then update `INDEX.md` and references).
 3. Update `INDEX.md` if purpose/description changed; validate.
 

@@ -24,6 +24,7 @@
 
 - Skills:
 - Rules / cross-project docs:
+- Style:
 - Tool docs:
 - MCPs:
 - Project `AGENTS.md` / config notes:

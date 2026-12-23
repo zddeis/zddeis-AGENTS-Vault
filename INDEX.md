@@ -12,6 +12,7 @@ Machine-readable sections and wiring: `vault.json`.
 | Docs | `Docs/` | Reference docs and project profiles | `Docs/cross-project/*.md` loaded globally; `Docs/projects/*.md` on demand |
 | Skills | `Skills/` | Reusable agent procedures | `Skills/` is a global OpenCode skill source root |
 | MCPs | `MCPs/` | MCP connection guides and recipes | Not auto-loaded; follow `SETUP.md` and wire live config |
+| Panels | `Panels/` | Agent-created HTML progress/status panels per project | On demand; local-only (README + template tracked) |
 
 Future sections are allowed: add a folder + contract, add the section to `vault.json`, wire it if it needs global loading, and add a row here.
 
@@ -28,6 +29,12 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 ### Cross-project (always loaded globally)
 
 - `Docs/cross-project/environment.md` — host, agent stack, and Roblox Wine environment facts (local-only; gitignored).
+
+### Style docs (on demand)
+
+- `Docs/styles/README.md` — style docs contract (add/change/remove/reference).
+- `Docs/styles/terminal-minimal-dark.md` — reusable dark monospace design language (portable core + token defaults + Web/TUI/native/CLI recipes + scale/accessibility).
+- Template: `Docs/styles/_TEMPLATE.md`.
 
 ### Tools (on demand)
 
@@ -51,9 +58,10 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 `Skills/` is the global OpenCode skill source root. Subfolders are grouping categories — the skill ID is the folder containing `SKILL.md` (e.g. `Skills/external/unslop/SKILL.md` → ID `unslop`).
 
-### Top-level (vault meta)
+### `vault/` — vault-owned skills
 
-- `Skills/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
+- `Skills/vault/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
+- `Skills/vault/agent-panels/SKILL.md` — create/update/preview/remove HTML panels under `Panels/<Project>/<panel>/` (see `Panels/README.md`).
 
 ### `external/` — imported / third-party skills
 
@@ -66,13 +74,19 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 ### `personal/` — user-authored skills
 
-- Reserved for skills you create: `Skills/personal/<skill-id>/SKILL.md`. Empty for now (`.gitkeep`).
+- `Skills/personal/directory-strictness/SKILL.md` — tree map of a target directory labeled Strict / Partially strict / Fully open from governing contracts/validators.
 
 ## MCPs
 
 - `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
 - `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
 - `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats.
+
+## Panels
+
+- `Panels/README.md` — contract + guide: layout, create/update/remove panels/projects/files, static vs live data, Python server + management dashboard (search/open/close), validation.
+- `Panels/_TEMPLATE/index.html` + `data.json` — starter panel with embedded fallback + live polling.
+- Personal panels live at `Panels/<Project>/<panel>/` (local-only; gitignored).
 
 ## Global wiring
 

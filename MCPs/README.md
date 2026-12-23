@@ -13,7 +13,7 @@ Catalogue of MCP connection setup guides and reproducible wiring recipes.
 
 ## Add an MCP guide
 
-1. Create `MCPs/<id>/SETUP.md` using the template in `Skills/agent-vault/references/templates.md`.
+1. Create `MCPs/<id>/SETUP.md` using the template in `Skills/vault/agent-vault/references/templates.md`.
 2. Add the item to `INDEX.md`.
 3. Wire live config (OpenCode global or project `opencode.json`, and T3 registry if applicable), then verify the real MCP tools/behavior.
 4. Run `python3 scripts/validate.py`.
@@ -30,4 +30,4 @@ Catalogue of MCP connection setup guides and reproducible wiring recipes.
 2. Delete `MCPs/<id>/`, update `INDEX.md`.
 3. Run `python3 scripts/validate.py`.
 
-Detailed workflows and wiring mechanics: `Skills/agent-vault/references/workflows.md` and `Skills/agent-vault/references/wiring.md`.
+Detailed workflows and wiring mechanics: `Skills/vault/agent-vault/references/workflows.md` and `Skills/vault/agent-vault/references/wiring.md`.

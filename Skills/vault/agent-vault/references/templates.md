@@ -49,6 +49,7 @@ Concise factual reference shared across projects.
 
 - Skills:
 - Rules / cross-project docs:
+- Style:
 - Tool docs:
 - MCPs:
 - Project `AGENTS.md` / config notes:

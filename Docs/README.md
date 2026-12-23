@@ -12,6 +12,11 @@ Reference knowledge shared across projects, plus per-project profiles.
 - Existing files reload on edit; new files matching the glob load on the next config change/reload.
 - Local-only: `Docs/cross-project/*` is gitignored (machine/host-specific facts); create per machine as needed.
 
+### Style docs (on demand)
+
+- Location: `Docs/styles/<style-id>.md` + `Docs/styles/README.md` contract + `_TEMPLATE.md`.
+- Reusable visual/UI styles (palette, typography, layout, components, CSS); referenced by project profiles/panels.
+
 ### Tool docs (on demand)
 
 - Location: `Docs/tools/<tool>/README.md` + topic files alongside (e.g. `build-and-install.md`).

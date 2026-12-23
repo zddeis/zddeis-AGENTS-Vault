@@ -18,3 +18,9 @@ __pycache__/
 
 # Cross-project docs contain machine/host-specific facts; keep local.
 /Docs/cross-project/*
+
+# Personal Panels stay local; contract + templates are tracked.
+/Panels/*
+!/Panels/README.md
+!/Panels/_TEMPLATE/
+!/Panels/_TEMPLATE/**

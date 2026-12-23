@@ -25,6 +25,7 @@ This folder is the project profile for `<Project>`. Keep this `README.md` as the
 
 - Skills:
 - Rules / cross-project docs:
+- Style:
 - Tool docs:
 - MCPs:
 - Project `AGENTS.md` / config notes:

@@ -17,7 +17,7 @@ Use this skill whenever a task touches the vault or cross-project agent setup: a
    - Rules → `Rules/README.md`
    - Docs → `Docs/README.md`
    - MCPs → `MCPs/README.md`
-   - Skills → `INDEX.md` and existing `Skills/**/SKILL.md` files (grouped: `agent-vault/` top-level meta, `external/` imported, `personal/` user-authored)
+   - Skills → `INDEX.md` and existing `Skills/**/SKILL.md` files (grouped: `Skills/vault/` vault-owned/meta + `agent-panels`, `external/` imported, `personal/` user-authored)
 
 ## Vault rules
 
@@ -38,7 +38,8 @@ Use this skill whenever a task touches the vault or cross-project agent setup: a
 Quick routing:
 - Add/change/remove rule → edit `Rules/rule-*.md`; update `INDEX.md`; run `python3 scripts/validate.py`.
 - Add/change/remove doc → follow `Docs/README.md`; update `INDEX.md`; validate.
-- Add/change/remove skill → choose category: top-level `Skills/agent-vault/` is the vault meta skill; put imported/third-party skills in `Skills/external/<id>/`; put user-authored skills in `Skills/personal/<id>/`; each needs `SKILL.md` (lowercase kebab ID, frontmatter `name` + `description`); update `INDEX.md`; validate.
+- Add/change/remove skill → choose category: vault-owned skills in `Skills/vault/<id>/` (e.g. `agent-vault`, `agent-panels`); imported/third-party skills in `Skills/external/<id>/`; user-authored skills in `Skills/personal/<id>/`; each needs `SKILL.md` (lowercase kebab ID, frontmatter `name` + `description`); update `INDEX.md`; validate.
+- Panels → load the `agent-panels` skill; follow `Panels/README.md` and `Panels/_TEMPLATE/`.
 - Add/change/remove MCP guide → `MCPs/<id>/SETUP.md`; update `INDEX.md`; wire/verify live OpenCode + T3 config separately (see `references/wiring.md`).
 - Add/change/remove a section or an item type → follow the section workflow in `references/workflows.md`.
 - Import from a project or external source → follow the import workflow in `references/workflows.md`.

@@ -29,7 +29,7 @@ Managed from `vault.json` by `scripts/wire.py`:
 
 - Discovered forms: `<source>/<id>.md` (flat) or `<source>/<id>/SKILL.md` (nested; ID from directory).
 - Files named `SKILL.md` can be nested in grouping directories, e.g. `skills/teams/release/SKILL.md` → ID `release`.
-- Vault categories: `Skills/agent-vault/` (meta, top-level), `Skills/external/` (imported/third-party), `Skills/personal/` (user-authored). Category folders are only grouping; the ID is the folder containing `SKILL.md`.
+- Vault categories: `Skills/vault/` (vault-owned/meta: agent-vault, agent-panels), `Skills/external/` (imported/third-party), `Skills/personal/` (user-authored). Category folders are only grouping; the ID is the folder containing `SKILL.md`.
 - A directory containing `SKILL.md` is one skill; OpenCode does not search inside it for more skills.
 - Hidden files/dirs and `node_modules` are skipped; search stops six directories below the source root.
 - Frontmatter: `name`, `description`; `description` is required to advertise the skill. `metadata.opencode/autoinvoke: false` hides it from auto-advertising (still loadable by ID).

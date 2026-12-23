@@ -27,7 +27,8 @@ zddeis-AGENTS-Vault/
 ├── bootstrap.sh               # wire global config, then validate
 ├── scripts/
 │   ├── wire.py                # idempotent global wiring (--check supported)
-│   └── validate.py            # structure + skills + contracts + wiring validation
+│   ├── validate.py            # structure + skills + contracts + wiring validation
+│   └── panels_server.py       # Python server for Panels/ (no-cache + SSE auto-refresh)
 ├── Rules/
 │   ├── README.md              # section contract
 │   └── rule-*.md              # always loaded globally
@@ -35,17 +36,24 @@ zddeis-AGENTS-Vault/
 │   ├── README.md              # section contract
 │   ├── cross-project/*.md     # always loaded globally
 │   ├── guides/*.md            # shared on-demand guides (e.g. project-documentation.md)
+│   ├── styles/<style-id>.md    # on-demand UI/visual style guides (+ _TEMPLATE.md)
 │   ├── tools/<tool>/          # shared on-demand tool docs
 │   └── projects/<Project>/    # on-demand personal profiles (+ _TEMPLATE.md / _TEMPLATE/)
 ├── Skills/
-│   ├── agent-vault/           # vault meta skill (top-level)
+│   ├── vault/                 # vault-owned skills (agent-vault, agent-panels, ...)
 │   ├── external/<skill-id>/   # imported / third-party skills
 │   └── personal/<skill-id>/   # user-authored skills
 │       ├── SKILL.md           # discovered by OpenCode (Skills/ is a global source root)
 │       └── references/...     # loaded only when the skill says so
-└── MCPs/
-    ├── README.md              # section contract
-    └── <mcp-id>/SETUP.md      # reproducible setup / verify / removal guide
+├── MCPs/
+│   ├── README.md              # section contract
+│   └── <mcp-id>/SETUP.md      # reproducible setup / verify / removal guide
+└── Panels/
+    ├── README.md              # section contract + create/update/remove guide
+    ├── _TEMPLATE/             # index.html + data.json starter panel
+    └── <Project>/<panel>/     # personal panels (local-only, gitignored)
+        ├── index.html
+        └── data.json
 ```
 
 ## Activation
@@ -56,10 +64,12 @@ zddeis-AGENTS-Vault/
 | Rules | `Rules/rule-*.md` | `instructions` glob in global `opencode.json` |
 | Cross-project docs | `Docs/cross-project/*.md` | `instructions` glob in global `opencode.json` |
 | Shared guides | `Docs/guides/*.md` | On demand; not auto-loaded |
+| Style docs | `Docs/styles/*.md` | On demand; not auto-loaded |
 | Tool docs | `Docs/tools/<tool>/*.md` | On demand; not auto-loaded |
 | Skills | `Skills/<id>/SKILL.md` or grouped `Skills/<category>/<id>/SKILL.md` | `skills` array in global `opencode.json` (`Skills/` source root); skill ID is the folder containing `SKILL.md` |
 | Project profiles | `Docs/projects/<Project>.md` | On demand; optionally wired per project via its `opencode.json` `instructions` |
 | MCP guides | `MCPs/<id>/SETUP.md` | Never auto-loaded; read when setting up/changing an MCP, then wire live config |
+| Panels | `Panels/<Project>/<panel>/index.html` | On demand; local-only; serve via `python3 scripts/panels_server.py` (auto-refresh) |
 
 Ordering notes (OpenCode V2): `AGENTS.md` files (global then project) load before `instructions`; `skills` config entries have the highest skill precedence (they override same-ID project skills).
 
@@ -95,6 +105,6 @@ On another machine: copy/clone the vault (recommended `~/projects/zddeis-AGENTS-
 
 - **Capitalized section folders** (`Rules`, `Docs`, `Skills`, `MCPs`) match the requested "menu options" and are referenced by `vault.json`, so renaming is a deliberate manifest change, not a hidden convention.
 - **`Skills/` has no root `README.md`**: OpenCode treats root-level markdown files in a skill source root as flat skills. Skill guidance lives in `INDEX.md` and the `agent-vault` skill instead.
-- **Grouped skills**: `Skills/external/` (imported/third-party), `Skills/personal/` (yours), `Skills/agent-vault/` (vault meta). Group folders only organize files; IDs are the folder names containing `SKILL.md` (keep IDs unique).
+- **Grouped skills**: `Skills/vault/` (vault-owned: agent-vault, agent-panels, ...), `Skills/external/` (imported/third-party), `Skills/personal/` (yours). Group folders only organize files; IDs are the folder names containing `SKILL.md` (keep IDs unique).
 - **MCP guides are not configs**: each `SETUP.md` documents exact working wiring, verification, and removal; live config stays in OpenCode/T3 so secrets and machine state aren't duplicated here.
-- **Templates live in the meta-skill**: see `Skills/agent-vault/references/templates.md`.
+- **Templates live in the meta-skill**: see `Skills/vault/agent-vault/references/templates.md`.

@@ -55,7 +55,7 @@ def main() -> int:
     for name in ("AGENTS.md", "README.md", "SETUP.md", "INDEX.md", "vault.json", "bootstrap.sh"):
         check_existing(VAULT / name, name)
 
-    for script in ("wire.py", "validate.py"):
+    for script in ("wire.py", "validate.py", "panels_server.py"):
         check_existing(VAULT / "scripts" / script, f"scripts/{script}")
 
     sections = manifest.get("sections", {})
@@ -85,6 +85,15 @@ def main() -> int:
     # Cross-project docs are local-only (gitignored); zero is allowed on a fresh clone.
 
     guides = sorted((VAULT / "Docs" / "guides").glob("*.md")) if (VAULT / "Docs" / "guides").is_dir() else []
+    style_dir = VAULT / "Docs" / "styles"
+    style_docs = (
+        sorted(p for p in style_dir.glob("*.md") if p.name != "_TEMPLATE.md" and not p.name.startswith("."))
+        if style_dir.is_dir()
+        else []
+    )
+    if style_dir.is_dir():
+        check_existing(style_dir / "README.md", "Docs/styles/README.md")
+        check_existing(style_dir / "_TEMPLATE.md", "Docs/styles/_TEMPLATE.md")
     tools_dir = VAULT / "Docs" / "tools"
     tool_docs = (
         sorted(
@@ -103,6 +112,22 @@ def main() -> int:
         check_existing(VAULT / template, template)
         template_dir = manifest.get("conventions", {}).get("project_template_dir", "Docs/projects/_TEMPLATE")
         check_existing(VAULT / template_dir / "README.md", f"{template_dir}/README.md")
+
+    panels_dir = VAULT / "Panels"
+    panel_count = 0
+    if panels_dir.is_dir():
+        panel_template = manifest.get("conventions", {}).get("panel_template_dir", "Panels/_TEMPLATE")
+        check_existing(VAULT / panel_template / "index.html", f"{panel_template}/index.html")
+        check_existing(VAULT / panel_template / "data.json", f"{panel_template}/data.json")
+        for project_dir in sorted(panels_dir.iterdir()):
+            if not project_dir.is_dir() or project_dir.name.startswith((".", "_")):
+                continue
+            for panel_dir in sorted(project_dir.iterdir()):
+                if not panel_dir.is_dir() or panel_dir.name.startswith("."):
+                    continue
+                panel_count += 1
+                if not (panel_dir / "index.html").is_file():
+                    err(f"{panel_dir.relative_to(VAULT)}: missing index.html")
 
     skills_dir = VAULT / "Skills"
     skill_count = 0
@@ -192,6 +217,10 @@ def main() -> int:
                 err(f"{rel}: not listed in INDEX.md")
         for guide in guides:
             rel = guide.relative_to(VAULT).as_posix()
+            if rel not in index_text:
+                err(f"{rel}: not listed in INDEX.md")
+        for doc in style_docs:
+            rel = doc.relative_to(VAULT).as_posix()
             if rel not in index_text:
                 err(f"{rel}: not listed in INDEX.md")
         for tool_doc in tool_docs:

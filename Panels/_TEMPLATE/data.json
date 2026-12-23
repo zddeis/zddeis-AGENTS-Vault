@@ -1,0 +1,21 @@
+{
+  "title": "Project Progress",
+  "subtitle": "Demo panel · placeholder data",
+  "badge": "LIVE",
+  "updated": "Fallback/placeholder data",
+  "metrics": [
+    { "label": "Tasks done", "value": "18 / 24", "hint": "75% complete" },
+    { "label": "Tests passing", "value": "142", "hint": "0 failing" },
+    { "label": "Open issues", "value": "3", "hint": "1 blocked" },
+    { "label": "Est. remaining", "value": "2h", "hint": "mock estimate" }
+  ],
+  "bars": [
+    { "label": "Core systems", "percent": 82, "value": "82%" },
+    { "label": "UI panels", "percent": 54, "value": "54%" },
+    { "label": "Documentation", "percent": 66, "value": "66%" },
+    { "label": "Testing", "percent": 31, "value": "31%" },
+    { "label": "Polish", "percent": 12, "value": "12%" }
+  ],
+  "footerLeft": "Project: demo · Agent: build",
+  "footerRight": "Placeholder panel · no real data"
+}

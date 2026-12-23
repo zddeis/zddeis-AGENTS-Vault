@@ -27,6 +27,12 @@
       "path": "MCPs",
       "activation": "on-demand",
       "contract": "MCPs/README.md"
+    },
+    "Panels": {
+      "description": "Agent-created HTML progress/status panels per project (local-only; README + _TEMPLATE tracked).",
+      "path": "Panels",
+      "activation": "on-demand",
+      "contract": "Panels/README.md"
     }
   },
   "wiring": {
@@ -47,6 +53,7 @@
     "project_docs_dir": "Docs/projects",
     "project_template": "Docs/projects/_TEMPLATE.md",
     "project_template_dir": "Docs/projects/_TEMPLATE",
+    "panel_template_dir": "Panels/_TEMPLATE",
     "mcp_doc": "SETUP.md"
   }
 }

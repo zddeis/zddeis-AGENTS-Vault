@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Panel</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111827;
+    --panel-2: #0f1622;
+    --line: #223047;
+    --text: #e6edf7;
+    --muted: #8ea0b8;
+    --accent: #2dd4bf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: radial-gradient(1200px 500px at 10% -10%, #172554 0%, transparent 60%), var(--bg);
+    color: var(--text);
+    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .panel {
+    max-width: 900px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(17,24,39,.96), rgba(11,15,23,.96));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.45);
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .badge { font-size: 11px; color: #99f6e4; background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.35); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .stat .hint { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 16px 0 10px; }
+  .bars { display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 160px 1fr 84px; gap: 10px; align-items: center; }
+  .name { font-size: 13px; }
+  .track { height: 10px; background: #0a0f18; border: 1px solid #1b2940; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+  .row:nth-child(2) .fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .row:nth-child(3) .fill { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .row:nth-child(4) .fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .row:nth-child(5) .fill { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+  .val { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .updated { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .row { grid-template-columns: 110px 1fr 64px; }
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="top">
+      <div>
+        <div class="title" id="title">Project Progress</div>
+        <div class="sub" id="subtitle">Demo panel</div>
+        <div class="updated" id="updated"></div>
+      </div>
+      <div class="badge" id="badge">LIVE</div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="section-title">Progress</div>
+    <div class="bars" id="bars"></div>
+    <div class="footer">
+      <span id="footerLeft"></span>
+      <span id="footerRight"></span>
+    </div>
+  </div>
+
+<script>
+const FALLBACK_DATA = {
+  title: "Project Progress",
+  subtitle: "Demo panel · placeholder data",
+  badge: "LIVE",
+  updated: "Fallback data (file:// or data.json unavailable)",
+  metrics: [
+    { label: "Tasks done", value: "18 / 24", hint: "75% complete" },
+    { label: "Tests passing", value: "142", hint: "0 failing" },
+    { label: "Open issues", value: "3", hint: "1 blocked" },
+    { label: "Est. remaining", value: "2h", hint: "mock estimate" }
+  ],
+  bars: [
+    { label: "Core systems", percent: 82, value: "82%" },
+    { label: "UI panels", percent: 54, value: "54%" },
+    { label: "Documentation", percent: 66, value: "66%" },
+    { label: "Testing", percent: 31, value: "31%" },
+    { label: "Polish", percent: 12, value: "12%" }
+  ],
+  footerLeft: "Project: demo · Agent: build",
+  footerRight: "Placeholder panel · no real data"
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function render(data) {
+  const d = data || FALLBACK_DATA;
+  document.getElementById("title").textContent = d.title || "";
+  document.getElementById("subtitle").textContent = d.subtitle || "";
+  document.getElementById("updated").textContent = d.updated || "";
+  document.getElementById("badge").textContent = d.badge || "";
+  document.getElementById("footerLeft").textContent = d.footerLeft || "";
+  document.getElementById("footerRight").textContent = d.footerRight || "";
+
+  const stats = document.getElementById("stats");
+  stats.replaceChildren();
+  (d.metrics || []).forEach((m) => {
+    const card = el("div", "stat");
+    card.append(el("div", "label", m.label || ""));
+    card.append(el("div", "value", m.value || ""));
+    card.append(el("div", "hint", m.hint || ""));
+    stats.append(card);
+  });
+
+  const bars = document.getElementById("bars");
+  bars.replaceChildren();
+  (d.bars || []).forEach((b) => {
+    const row = el("div", "row");
+    row.append(el("div", "name", b.label || ""));
+    const track = el("div", "track");
+    const fill = el("div", "fill");
+    const pct = Math.max(0, Math.min(100, Number(b.percent) || 0));
+    fill.style.width = pct + "%";
+    track.append(fill);
+    row.append(track);
+    row.append(el("div", "val", b.value || (pct + "%")));
+    bars.append(row);
+  });
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("./data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    render(await res.json());
+  } catch (err) {
+    // file:// or missing data.json: keep current/fallback render
+  }
+}
+
+render(FALLBACK_DATA);
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
