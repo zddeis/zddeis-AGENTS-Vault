@@ -64,6 +64,7 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 - `Skills/vault/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
 - `Skills/vault/agent-panels/SKILL.md` — create/update/preview/remove HTML panels under `Panels/<Project>/<panel>/` (see `Panels/README.md`).
+- `Skills/vault/docs-import/SKILL.md` — import a source project's docs into `Docs/projects/<Project>/` at the right scale tier (L0/L1/L2).
 - `Skills/vault/docs-review/SKILL.md` — review a project's docs structure against the guide; report verdict + next action (read-only).
 - `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
 - `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.

@@ -136,4 +136,4 @@ Escalation / contacts:
 5. For very large projects add per-folder indexes, ownership metadata, generated reference handling, versioning, and CI/link validation; split docs into a separate site/repo if needed.
 6. Keep the vault `INDEX.md` pointing to the project entry point (`<Project>.md` or `<Project>/README.md`) and run `python3 scripts/validate.py`.
 7. Multi-agent / swarm work on shared docs: see `Docs/guides/agent-swarm-coordination.md`.
-8. For docs work: use `docs-review` (audit/verdict), `docs-promote` (advance scale tier), `docs-refactor` (cleanup/accuracy/links).
+8. For docs work: use `docs-import` (bring a project's docs into the vault at the right tier), `docs-review` (audit/verdict), `docs-promote` (advance scale tier), `docs-refactor` (cleanup/accuracy/links).
