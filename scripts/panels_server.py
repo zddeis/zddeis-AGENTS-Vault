@@ -1,38 +1,62 @@
 #!/usr/bin/env python3
-"""Serve vault Panels over HTTP with no-cache headers, SSE auto-refresh, and a
-management dashboard.
+"""Serve vault Panels over HTTP with no-cache headers, SSE auto-refresh, a
+management dashboard, project docs viewer, and interactive Python panel actions.
 
 Usage (from vault root):
     python3 scripts/panels_server.py [--host 127.0.0.1] [--port 8787]
 
 Serves the Panels/ directory at http://<host>:<port>/<Project>/<panel>/.
-The root page ("/") is a management dashboard listing panels:
+The root page ("/") is a management dashboard listing panels + project docs:
   - Open each panel in a new tab
   - Close a panel's serving (persisted in Panels/.server_state.json; files stay)
   - Re-serve closed panels
+  - View rendered project docs at /__docs/<Project>/
+
+Interactive panels with Panels/<Project>/<panel>/backend.py expose:
+  - GET  /<Project>/<panel>/__api/actions       (action + input schema)
+  - POST /<Project>/<panel>/__api/<action>      (start a worker job)
+  - GET  /<Project>/<panel>/__api/jobs[/<id>]   (in-memory job status/events)
+Actions run in scripts/panel_worker.py subprocesses using scripts/vault_panels.py.
 
 Every HTML response gets a small injected script that listens to
 /__panels_events; when a file inside the current panel folder changes,
-the browser reloads the page automatically (no manual refresh).
+the browser reloads the page automatically. It also defines window.vault
+for panel action calls.
 """
 from __future__ import annotations
 
 import argparse
 import html as html_lib
 import json
+import os
 import queue
 import re
+import signal
+import subprocess
+import sys
 import threading
 import time
+import uuid
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
-VAULT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+VAULT = SCRIPTS_DIR.parent
 PANELS_DIR = (VAULT / "Panels").resolve()
 DOCS_DIR = (VAULT / "Docs" / "projects").resolve()
 STATE_FILE = PANELS_DIR / ".server_state.json"
 WATCH_INTERVAL = 0.25
+DEFAULT_ACTION_TIMEOUT = 600
+SCHEMA_TIMEOUT = 10
+MAX_BODY_BYTES = 64 * 1024
+MAX_JOB_EVENTS = 2000
+MAX_JOBS_PER_PANEL = 20
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import vault_panels  # noqa: E402
 
 _subscribers: set[queue.Queue] = set()
 _sub_lock = threading.Lock()
@@ -40,6 +64,14 @@ _state_lock = threading.Lock()
 _closed: set[str] = set()
 _served_since: dict[str, float] = {}
 _snapshot: dict[str, tuple[int, int]] = {}
+
+_schema_cache: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {}
+_schema_lock = threading.Lock()
+_project_locks: dict[str, threading.Lock] = {}
+_project_locks_guard = threading.Lock()
+_jobs_lock = threading.Lock()
+_jobs: dict[str, dict[str, Any]] = {}
+_panel_jobs: dict[str, list[str]] = {}
 
 
 def _scan_panels() -> dict[str, tuple[int, int]]:
@@ -90,14 +122,329 @@ def _scan_watch() -> dict[str, tuple[int, int]]:
     return snap
 
 
-def _broadcast(changed: list[str]) -> None:
-    payload = json.dumps({"changed": changed})
+def _broadcast_payload(payload: dict[str, Any]) -> None:
+    raw = json.dumps(payload)
     with _sub_lock:
         targets = list(_subscribers)
     for q in targets:
         try:
-            q.put_nowait(payload)
+            q.put_nowait(raw)
         except Exception:
+            pass
+
+
+def _broadcast(changed: list[str]) -> None:
+    _broadcast_payload({"changed": changed})
+
+
+def _emit_panel_event(project: str, panel: str, job_id: str, event: dict[str, Any]) -> None:
+    _broadcast_payload({
+        "type": "panel_event",
+        "project": project,
+        "panel": panel,
+        "job_id": job_id,
+        "event": event,
+    })
+
+
+def _project_lock(project: str) -> threading.Lock:
+    with _project_locks_guard:
+        return _project_locks.setdefault(project, threading.Lock())
+
+
+def _panel_schema(project: str, panel: str) -> dict[str, Any]:
+    panel_dir = (PANELS_DIR / project / panel).resolve()
+    backend = panel_dir / "backend.py"
+    base: dict[str, Any] = {
+        "project": project,
+        "panel": panel,
+        "backend_exists": backend.is_file(),
+        "project_root": None,
+        "project_root_exists": False,
+        "actions": [],
+        "error": None,
+    }
+    if not backend.is_file():
+        return base
+    try:
+        st = backend.stat()
+        helper = SCRIPTS_DIR / "vault_panels.py"
+        helper_mtime = helper.stat().st_mtime_ns if helper.is_file() else 0
+        cache_key: tuple[Any, ...] = (str(backend), st.st_mtime_ns, st.st_size, helper_mtime)
+    except OSError:
+        return base
+    key = f"{project}/{panel}"
+    with _schema_lock:
+        cached = _schema_cache.get(key)
+        if cached and cached[0] == cache_key:
+            return cached[1]
+    worker = SCRIPTS_DIR / "panel_worker.py"
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(worker), "schema", str(panel_dir)],
+            capture_output=True,
+            text=True,
+            timeout=SCHEMA_TIMEOUT,
+            cwd=str(PANELS_DIR),
+        )
+        if proc.returncode != 0:
+            data = dict(base)
+            data["error"] = (proc.stderr or proc.stdout or f"schema worker exited {proc.returncode}").strip()[:4000]
+        else:
+            out_lines = [line for line in proc.stdout.splitlines() if line.strip()]
+            if not out_lines:
+                data = dict(base)
+                data["error"] = "schema inspection returned no output"
+            else:
+                data = json.loads(out_lines[-1])
+                for k, v in base.items():
+                    data.setdefault(k, v)
+    except subprocess.TimeoutExpired:
+        data = dict(base)
+        data["error"] = "schema inspection timed out"
+    except Exception as exc:  # noqa: BLE001
+        data = dict(base)
+        data["error"] = f"schema inspection failed: {exc}"
+    with _schema_lock:
+        _schema_cache[key] = (cache_key, data)
+    return data
+
+
+def _job_summary(job: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": job["id"],
+        "action": job["action"],
+        "label": job.get("label", job["action"]),
+        "status": job["status"],
+        "started": job["started"],
+        "finished": job.get("finished"),
+        "exit_code": job.get("exit_code"),
+        "error": job.get("error"),
+    }
+
+
+def _job_snapshot(job: dict[str, Any]) -> dict[str, Any]:
+    data = _job_summary(job)
+    data["project"] = job["project"]
+    data["panel"] = job["panel"]
+    data["result"] = job.get("result")
+    data["events"] = list(job.get("events", []))
+    data["events_truncated"] = bool(job.get("events_truncated"))
+    return data
+
+
+def _append_job_event(job_id: str, project: str, panel: str, event: dict[str, Any]) -> None:
+    with _jobs_lock:
+        job = _jobs.get(job_id)
+        if job is not None:
+            events = job.setdefault("events", [])
+            if len(events) < MAX_JOB_EVENTS:
+                events.append(event)
+            elif not job.get("events_truncated"):
+                job["events_truncated"] = True
+                events.append({
+                    "type": "log",
+                    "stream": "panel",
+                    "line": "... further output truncated ...",
+                    "ts": round(time.time(), 3),
+                })
+    _emit_panel_event(project, panel, job_id, event)
+
+
+def _terminate_worker(proc: subprocess.Popen[str]) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        proc.terminate()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=3)
+        return
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError, OSError):
+        try:
+            proc.kill()
+        except OSError:
+            pass
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def _run_job(
+    job_id: str,
+    project: str,
+    panel: str,
+    panel_dir: Path,
+    action: str,
+    inputs: dict[str, Any],
+    timeout: int,
+    lock: threading.Lock,
+) -> None:
+    final_event: dict[str, Any] | None = None
+    proc: subprocess.Popen[str] | None = None
+    stderr_lines: list[str] = []
+    try:
+        worker = SCRIPTS_DIR / "panel_worker.py"
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, str(worker), "run", str(panel_dir), action],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+                encoding="utf-8",
+                errors="replace",
+                start_new_session=True,
+                cwd=str(PANELS_DIR),
+            )
+        except Exception as exc:  # noqa: BLE001
+            final_event = {
+                "type": "result",
+                "status": "error",
+                "action": action,
+                "error": f"failed to start worker: {exc}",
+                "ts": round(time.time(), 3),
+            }
+            _append_job_event(job_id, project, panel, final_event)
+            return
+        try:
+            if proc.stdin is not None:
+                proc.stdin.write(json.dumps({"inputs": inputs}))
+                proc.stdin.close()
+        except OSError:
+            pass
+        lines: queue.Queue[tuple[str, str | None]] = queue.Queue()
+
+        def read_stdout() -> None:
+            assert proc is not None and proc.stdout is not None
+            try:
+                for line in proc.stdout:
+                    lines.put(("stdout", line.rstrip("\r\n")))
+            except Exception:
+                pass
+            finally:
+                try:
+                    proc.stdout.close()
+                except Exception:
+                    pass
+                lines.put(("__eof__", None))
+
+        def read_stderr() -> None:
+            assert proc is not None and proc.stderr is not None
+            try:
+                for line in proc.stderr:
+                    stripped = line.rstrip("\r\n")
+                    if not stripped:
+                        continue
+                    stderr_lines.append(stripped)
+                    if len(stderr_lines) > 200:
+                        stderr_lines.pop(0)
+                    _append_job_event(job_id, project, panel, {
+                        "type": "log",
+                        "stream": "stderr",
+                        "line": stripped[:4000],
+                        "ts": round(time.time(), 3),
+                    })
+            except Exception:
+                pass
+            finally:
+                try:
+                    proc.stderr.close()
+                except Exception:
+                    pass
+
+        out_thread = threading.Thread(target=read_stdout, daemon=True)
+        err_thread = threading.Thread(target=read_stderr, daemon=True)
+        out_thread.start()
+        err_thread.start()
+        deadline = time.time() + max(1, timeout)
+        eof = False
+        timed_out = False
+        while not eof:
+            try:
+                kind, line = lines.get(timeout=0.2)
+            except queue.Empty:
+                kind, line = "", None
+            if kind == "__eof__":
+                eof = True
+                break
+            if kind == "stdout" and line is not None:
+                stripped = line.strip()
+                if not stripped:
+                    pass
+                else:
+                    try:
+                        parsed = json.loads(stripped)
+                    except Exception:
+                        parsed = None
+                    if isinstance(parsed, dict):
+                        _append_job_event(job_id, project, panel, parsed)
+                        if parsed.get("type") == "result":
+                            final_event = parsed
+                    else:
+                        _append_job_event(job_id, project, panel, {
+                            "type": "log",
+                            "stream": "stdout",
+                            "line": stripped[:4000],
+                            "ts": round(time.time(), 3),
+                        })
+            if time.time() > deadline:
+                timed_out = True
+                break
+        if timed_out:
+            _terminate_worker(proc)
+            final_event = {
+                "type": "result",
+                "status": "failed",
+                "action": action,
+                "timed_out": True,
+                "error": f"action timed out after {timeout}s",
+                "ts": round(time.time(), 3),
+            }
+            _append_job_event(job_id, project, panel, final_event)
+        else:
+            try:
+                rc = proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                _terminate_worker(proc)
+                rc = proc.returncode
+            if final_event is None:
+                tail = "\n".join(stderr_lines[-10:])
+                err = f"worker exited with code {rc} without a result"
+                if tail:
+                    err += f": {tail}"
+                final_event = {
+                    "type": "result",
+                    "status": "error",
+                    "action": action,
+                    "error": err[:4000],
+                    "ts": round(time.time(), 3),
+                }
+                _append_job_event(job_id, project, panel, final_event)
+        out_thread.join(timeout=1)
+        err_thread.join(timeout=1)
+    finally:
+        with _jobs_lock:
+            job = _jobs.get(job_id)
+            if job is not None:
+                job["status"] = final_event.get("status", "error") if final_event else "error"
+                job["finished"] = time.time()
+                if final_event:
+                    job["exit_code"] = final_event.get("exit_code")
+                    job["error"] = final_event.get("error")
+                    job["result"] = final_event.get("result")
+                    if final_event.get("timed_out"):
+                        job["timed_out"] = True
+        try:
+            lock.release()
+        except RuntimeError:
             pass
 
 
@@ -472,19 +819,80 @@ def _render_docs_viewer(project: str, files: list[tuple[str, str]], current_rel:
 RELOAD_SCRIPT = """
 <script>
 (function () {
-  if (!window.EventSource) return;
   var panelPrefix = __PANEL_PREFIX__;
-  var es = new EventSource("/__panels_events");
-  es.onmessage = function (event) {
+  var handlers = [];
+  function emitPanelEvent(msg) {
+    if (!msg || msg.type !== "panel_event") return;
+    handlers.slice().forEach(function (fn) {
+      try { fn(msg); } catch (e) {}
+    });
     try {
-      var data = JSON.parse(event.data);
-      var changed = data.changed || [];
-      var hit = changed.some(function (p) {
-        return ("/" + p).indexOf(panelPrefix) === 0;
-      });
-      if (hit) location.reload();
+      window.dispatchEvent(new CustomEvent("vault:event", { detail: msg }));
     } catch (e) {}
+  }
+  if (window.EventSource) {
+    try {
+      var es = new EventSource("/__panels_events");
+      es.onmessage = function (event) {
+        try {
+          var data = JSON.parse(event.data);
+          if (data && data.changed) {
+            var changed = data.changed;
+            var hit = changed.some(function (p) {
+              return ("/" + p).indexOf(panelPrefix) === 0;
+            });
+            if (hit) location.reload();
+          }
+          emitPanelEvent(data);
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  function apiBase() { return panelPrefix + "__api/"; }
+  async function request(url, opts) {
+    var res = await fetch(url, opts);
+    var text = await res.text();
+    var data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!res.ok) {
+      var msg = (data && (data.error || data.message)) || text || ("HTTP " + res.status);
+      var err = new Error(msg);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+  var client = {
+    actions: function () {
+      return request(apiBase() + "actions", { cache: "no-store" });
+    },
+    invoke: function (action, inputs, opts) {
+      opts = opts || {};
+      return request(apiBase() + encodeURIComponent(action), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          inputs: inputs || {},
+          confirmed: opts.confirmed === true
+        })
+      });
+    },
+    jobs: function () {
+      return request(apiBase() + "jobs", { cache: "no-store" });
+    },
+    job: function (id) {
+      return request(apiBase() + "jobs/" + encodeURIComponent(id), { cache: "no-store" });
+    },
+    onEvent: function (fn) {
+      handlers.push(fn);
+      return function () {
+        var i = handlers.indexOf(fn);
+        if (i >= 0) handlers.splice(i, 1);
+      };
+    }
   };
+  window.vault = window.vault || client;
 })();
 </script>
 """
@@ -535,7 +943,7 @@ def _render_dashboard(panels: list[dict[str, object]], docs: list[dict[str, obje
         if is_closed:
             title_html = f'<span class="name">{label}</span>'
         else:
-            title_html = f'<a class="name" href="{href}" target="_blank" rel="noopener">{label}</a>'
+            title_html = f'<a class="name" href="{href}">{label}</a>'
         return f"""
       <li class="item" data-search="{search_key}">
         {title_html}
@@ -553,9 +961,9 @@ def _render_dashboard(panels: list[dict[str, object]], docs: list[dict[str, obje
         search_key = esc(("docs " + project).lower())
         count = len(d.get("files", []))
         doc_items.append(f'''      <li class="item" data-search="{search_key}">
-        <a class="name" href="{href}" target="_blank" rel="noopener">{esc(project)}</a>
+        <a class="name" href="{href}">{esc(project)}</a>
         <span class="state">{count} file{'s' if count != 1 else ''}</span>
-        <span class="actions"><a class="icon" title="Open docs" aria-label="Open docs" href="{href}" target="_blank" rel="noopener">{icon_open}</a></span>
+        <span class="actions"><a class="icon" title="Open docs in new tab" aria-label="Open docs in new tab" href="{href}" target="_blank" rel="noopener">{icon_open}</a></span>
       </li>''')
     docs_list = (
         '<ul class="list">' + "".join(doc_items) + '</ul>'
@@ -722,11 +1130,195 @@ class PanelsHandler(SimpleHTTPRequestHandler):
         parts = [p for p in url_path.split("/") if p]
         if any(part.startswith((".", "_")) for part in parts):
             return True
+        if any(part.lower().endswith(".py") for part in parts):
+            return True
         if len(parts) >= 2:
             key = f"{parts[0]}/{parts[1]}"
             with _state_lock:
                 return key in _closed
         return False
+
+    def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _same_origin_ok(self) -> bool:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True
+        host = self.headers.get("Host") or ""
+        if not host:
+            return False
+        return origin in (f"http://{host}", f"https://{host}")
+
+    def _read_json(self) -> tuple[dict[str, Any] | None, str | None]:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return None, "invalid Content-Length"
+        if length < 0:
+            return None, "invalid Content-Length"
+        if length > MAX_BODY_BYTES:
+            return None, "payload too large"
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None, "invalid JSON"
+        if not isinstance(data, dict):
+            return None, "JSON body must be an object"
+        return data, None
+
+    def _api_panel(self, path: str) -> tuple[str, str, Path, list[str]] | None:
+        parts = [p for p in path.split("/") if p]
+        if len(parts) < 4 or parts[2] != "__api":
+            return None
+        project, panel = parts[0], parts[1]
+        if project.startswith((".", "_")) or panel.startswith((".", "_")):
+            return None
+        panel_dir = (PANELS_DIR / project / panel).resolve()
+        try:
+            panel_dir.relative_to(PANELS_DIR)
+        except ValueError:
+            return None
+        if not (panel_dir / "index.html").is_file():
+            return None
+        with _state_lock:
+            if f"{project}/{panel}" in _closed:
+                return None
+        return project, panel, panel_dir, parts[3:]
+
+    def _handle_api_get(self, path: str) -> bool:
+        info = self._api_panel(path)
+        if info is None:
+            return False
+        project, panel, panel_dir, rest = info
+        if rest == ["actions"]:
+            schema = _panel_schema(project, panel)
+            self._send_json(200, {"ok": True, **schema})
+            return True
+        if rest == ["jobs"]:
+            key = f"{project}/{panel}"
+            with _jobs_lock:
+                ids = list(_panel_jobs.get(key, []))
+                summaries = []
+                for job_id in reversed(ids):
+                    job = _jobs.get(job_id)
+                    if job is not None:
+                        summaries.append(_job_summary(job))
+            self._send_json(200, {"ok": True, "jobs": summaries})
+            return True
+        if len(rest) == 2 and rest[0] == "jobs":
+            job_id = rest[1]
+            with _jobs_lock:
+                job = _jobs.get(job_id)
+                snapshot = None
+                if job is not None and job["project"] == project and job["panel"] == panel:
+                    snapshot = _job_snapshot(job)
+            if snapshot is None:
+                self._send_json(404, {"ok": False, "error": "unknown job"})
+                return True
+            self._send_json(200, {"ok": True, "job": snapshot})
+            return True
+        self._send_json(404, {"ok": False, "error": "not found"})
+        return True
+
+    def _handle_api_post(self, path: str) -> bool:
+        info = self._api_panel(path)
+        if info is None:
+            return False
+        project, panel, panel_dir, rest = info
+        if len(rest) != 1 or rest[0] in ("actions", "jobs"):
+            self._send_json(404, {"ok": False, "error": "not found"})
+            return True
+        action_id = rest[0]
+        if not self._same_origin_ok():
+            self._send_json(403, {"ok": False, "error": "cross-origin request blocked"})
+            return True
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            self._send_json(415, {"ok": False, "error": "Content-Type must be application/json"})
+            return True
+        data, err = self._read_json()
+        if err is not None or data is None:
+            self._send_json(400, {"ok": False, "error": err or "invalid request"})
+            return True
+        schema = _panel_schema(project, panel)
+        if not schema.get("backend_exists"):
+            self._send_json(404, {"ok": False, "error": "panel has no backend.py"})
+            return True
+        if schema.get("error"):
+            self._send_json(500, {"ok": False, "error": schema["error"]})
+            return True
+        actions = {str(a.get("id")): a for a in schema.get("actions", [])}
+        spec = actions.get(action_id)
+        if spec is None:
+            self._send_json(404, {"ok": False, "error": f"unknown action: {action_id}"})
+            return True
+        try:
+            inputs = vault_panels.resolve_inputs(spec, data.get("inputs", {}))
+        except vault_panels.InputError as exc:
+            self._send_json(400, {"ok": False, "error": str(exc)})
+            return True
+        if (spec.get("confirm") or spec.get("danger")) and data.get("confirmed") is not True:
+            self._send_json(400, {"ok": False, "error": "confirmation required", "confirm": True})
+            return True
+        lock = _project_lock(project)
+        if not lock.acquire(blocking=False):
+            self._send_json(409, {"ok": False, "error": "another action is already running for this project"})
+            return True
+        job_id = uuid.uuid4().hex[:12]
+        timeout = int(spec.get("timeout") or DEFAULT_ACTION_TIMEOUT)
+        job = {
+            "id": job_id,
+            "project": project,
+            "panel": panel,
+            "action": action_id,
+            "label": spec.get("label", action_id),
+            "status": "running",
+            "started": time.time(),
+            "finished": None,
+            "exit_code": None,
+            "error": None,
+            "result": None,
+            "inputs": inputs,
+            "events": [],
+            "events_truncated": False,
+        }
+        try:
+            with _jobs_lock:
+                _jobs[job_id] = job
+                ids = _panel_jobs.setdefault(f"{project}/{panel}", [])
+                ids.append(job_id)
+                while len(ids) > MAX_JOBS_PER_PANEL:
+                    old = ids.pop(0)
+                    _jobs.pop(old, None)
+            worker_thread = threading.Thread(
+                target=_run_job,
+                args=(job_id, project, panel, panel_dir, action_id, inputs, timeout, lock),
+                daemon=True,
+            )
+            worker_thread.start()
+        except Exception as exc:  # noqa: BLE001
+            try:
+                lock.release()
+            except RuntimeError:
+                pass
+            with _jobs_lock:
+                _jobs.pop(job_id, None)
+            self._send_json(500, {"ok": False, "error": f"failed to start job: {exc}"})
+            return True
+        self._send_json(202, {
+            "ok": True,
+            "job_id": job_id,
+            "action": action_id,
+            "status": "running",
+        })
+        return True
 
     def do_GET(self) -> None:
         path = unquote(urlsplit(self.path).path)
@@ -738,6 +1330,10 @@ class PanelsHandler(SimpleHTTPRequestHandler):
             return
         if path == "/__docs" or path.startswith("/__docs/"):
             self._serve_docs(path)
+            return
+        if "/__api/" in path or path.endswith("/__api"):
+            if not self._handle_api_get(path):
+                self._send_json(404, {"ok": False, "error": "not found"})
             return
         if self._is_blocked(path):
             self.send_error(404)
@@ -765,23 +1361,13 @@ class PanelsHandler(SimpleHTTPRequestHandler):
             return
         super().do_HEAD()
 
-    def do_POST(self) -> None:
-        path = unquote(urlsplit(self.path).path)
-        if path != "/__panels/action":
-            self.send_error(404)
-            return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            length = 0
-        raw = self.rfile.read(length) if length > 0 else b"{}"
-        try:
-            data = json.loads(raw.decode("utf-8"))
-            action = str(data.get("action", ""))
-            panel = str(data.get("panel", "")).strip("/")
-        except Exception:
+    def _handle_dashboard_action(self) -> None:
+        data, err = self._read_json()
+        if err is not None or data is None:
             self.send_error(400, "Invalid JSON")
             return
+        action = str(data.get("action", ""))
+        panel = str(data.get("panel", "")).strip("/")
         valid = {str(p["key"]) for p in _list_panels()}
         if panel not in valid or action not in ("close", "open"):
             self.send_error(404 if action in ("close", "open") else 400)
@@ -795,12 +1381,18 @@ class PanelsHandler(SimpleHTTPRequestHandler):
                 _served_since[panel] = time.time()
             _save_state()
         _broadcast(["__state__"])
-        payload = json.dumps({"ok": True, "panel": panel, "action": action}).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(payload)))
-        self.end_headers()
-        self.wfile.write(payload)
+        self._send_json(200, {"ok": True, "panel": panel, "action": action})
+
+    def do_POST(self) -> None:
+        path = unquote(urlsplit(self.path).path)
+        if path == "/__panels/action":
+            self._handle_dashboard_action()
+            return
+        if "/__api/" in path or path.endswith("/__api"):
+            if not self._handle_api_post(path):
+                self._send_json(404, {"ok": False, "error": "not found"})
+            return
+        self.send_error(404)
 
     def _html_target(self, url_path: str) -> Path | None:
         rel = url_path.lstrip("/")
@@ -903,7 +1495,7 @@ class PanelsHandler(SimpleHTTPRequestHandler):
         self.send_header("Connection", "keep-alive")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
-        q: queue.Queue = queue.Queue(maxsize=100)
+        q: queue.Queue = queue.Queue(maxsize=1000)
         with _sub_lock:
             _subscribers.add(q)
         try:

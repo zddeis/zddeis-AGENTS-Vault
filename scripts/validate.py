@@ -55,7 +55,7 @@ def main() -> int:
     for name in ("AGENTS.md", "README.md", "SETUP.md", "INDEX.md", "vault.json", "bootstrap.sh"):
         check_existing(VAULT / name, name)
 
-    for script in ("wire.py", "validate.py", "panels_server.py"):
+    for script in ("wire.py", "validate.py", "panels_server.py", "panel_worker.py", "vault_panels.py"):
         check_existing(VAULT / "scripts" / script, f"scripts/{script}")
 
     sections = manifest.get("sections", {})
@@ -119,6 +119,17 @@ def main() -> int:
         panel_template = manifest.get("conventions", {}).get("panel_template_dir", "Panels/_TEMPLATE")
         check_existing(VAULT / panel_template / "index.html", f"{panel_template}/index.html")
         check_existing(VAULT / panel_template / "data.json", f"{panel_template}/data.json")
+        check_existing(VAULT / panel_template / "backend.py", f"{panel_template}/backend.py")
+
+        def check_python_syntax(path: Path) -> None:
+            try:
+                compile(path.read_text(encoding="utf-8"), str(path), "exec")
+            except Exception as exc:  # noqa: BLE001
+                err(f"{path.relative_to(VAULT)}: Python syntax error: {exc}")
+
+        template_backend = VAULT / panel_template / "backend.py"
+        if template_backend.is_file():
+            check_python_syntax(template_backend)
         for project_dir in sorted(panels_dir.iterdir()):
             if not project_dir.is_dir() or project_dir.name.startswith((".", "_")):
                 continue
@@ -128,6 +139,9 @@ def main() -> int:
                 panel_count += 1
                 if not (panel_dir / "index.html").is_file():
                     err(f"{panel_dir.relative_to(VAULT)}: missing index.html")
+                backend_py = panel_dir / "backend.py"
+                if backend_py.is_file():
+                    check_python_syntax(backend_py)
 
     skills_dir = VAULT / "Skills"
     skill_count = 0

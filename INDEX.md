@@ -92,8 +92,8 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 ## Panels
 
-- `Panels/README.md` — contract + guide: layout, create/update/remove panels/projects/files, default style, static vs live data, Python server + management dashboard (search/open/close), validation.
-- `Panels/_TEMPLATE/` — starter panel (`index.html`, `data.json`, `README.md`).
+- `Panels/README.md` — contract + guide: layout, create/update/remove panels/projects/files, default style, static vs live data, interactive Python backend actions (`backend.py`, inputs, `ctx.run`, API, safety), Python server + management dashboard (search/open/close/docs), validation.
+- `Panels/_TEMPLATE/` — starter panel (`index.html`, `data.json`, `backend.py`, `README.md`) with auto-rendered interactive actions + logs.
 - `Panels/_EXAMPLES/component-gallery/` — tracked reference component gallery (default style; reuse snippets; not served as a panel).
 - Personal panels live at `Panels/<Project>/<panel>/` (local-only; gitignored).
 

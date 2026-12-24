@@ -32,6 +32,23 @@
   .fill { height: 100%; background: #a3a3a3; opacity: .8; }
   .val { font-size: 11px; color: #737373; text-align: right; font-variant-numeric: tabular-nums; }
   .footer { display: flex; justify-content: space-between; gap: 12px; color: #525252; font-size: 11px; margin-top: 18px; padding-top: 10px; border-top: 1px solid #222; }
+  .actions-section[hidden] { display: none; }
+  .action { border-bottom: 1px solid #222; padding: 10px 0; display: grid; gap: 8px; }
+  .action-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .action-name { color: #e5e5e5; font-weight: 600; font-size: 12px; }
+  .action-desc { color: #737373; font-size: 11px; margin-top: 2px; }
+  .action-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .field { display: grid; gap: 3px; font-size: 11px; color: #737373; }
+  .field input[type="text"], .field input[type="number"], .field select { font: inherit; font-size: 12px; color: #e5e5e5; background: #111; border: 1px solid #333; border-radius: 4px; padding: 5px 7px; outline: none; min-width: 110px; }
+  .field input:focus, .field select:focus { border-color: #666; }
+  .field input[type="checkbox"] { accent-color: #a3a3a3; width: 14px; height: 14px; margin: 7px 0; }
+  .btn { font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid #333; border-radius: 4px; background: transparent; color: #d4d4d4; cursor: pointer; }
+  .btn:hover { border-color: #666; color: #f4f4f4; background: #111; }
+  .btn.primary { background: #d4d4d4; border-color: #d4d4d4; color: #0a0a0a; }
+  .btn.danger { color: #f87171; border-color: #4a2424; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .action-status { color: #a3a3a3; font-size: 11px; min-height: 16px; }
+  .action-log { margin: 0; background: #0d0d0d; border: 1px solid #222; padding: 8px 10px; font-family: inherit; font-size: 11px; line-height: 1.5; color: #a3a3a3; white-space: pre-wrap; max-height: 180px; overflow: auto; }
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat { padding: 10px 0; }
@@ -55,6 +72,12 @@
     <div class="stats" id="stats"></div>
     <div class="section-title">Progress</div>
     <div class="bars" id="bars"></div>
+    <section class="actions-section" id="actions-section" hidden>
+      <div class="section-title">Actions</div>
+      <div id="actions"></div>
+      <div class="action-status" id="action-status"></div>
+      <pre class="action-log" id="action-log" hidden></pre>
+    </section>
     <footer class="footer">
       <span id="footerLeft"></span>
       <span id="footerRight"></span>
@@ -139,6 +162,164 @@ async function refresh() {
 render(FALLBACK_DATA);
 refresh();
 setInterval(refresh, 5000);
+
+const ACTION_STATE = { currentJob: null, currentAction: null, buttons: [] };
+
+function fieldControl(input) {
+  const wrap = el("label", "field");
+  wrap.append(el("span", "field-label", input.label || input.id));
+  let ctrl;
+  if (input.type === "toggle") {
+    ctrl = el("input");
+    ctrl.type = "checkbox";
+    ctrl.checked = !!input.default;
+  } else if (input.type === "number") {
+    ctrl = el("input");
+    ctrl.type = "number";
+    if (input.min !== null && input.min !== undefined) ctrl.min = input.min;
+    if (input.max !== null && input.max !== undefined) ctrl.max = input.max;
+    if (input.step !== null && input.step !== undefined) ctrl.step = input.step;
+    ctrl.value = input.default !== null && input.default !== undefined ? input.default : "";
+  } else if (input.type === "select") {
+    ctrl = el("select");
+    (input.options || []).forEach(function (opt) {
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt;
+      ctrl.append(o);
+    });
+    if (input.default !== null && input.default !== undefined) ctrl.value = input.default;
+  } else {
+    ctrl = el("input");
+    ctrl.type = "text";
+    ctrl.value = input.default !== null && input.default !== undefined ? input.default : "";
+    if (input.placeholder) ctrl.placeholder = input.placeholder;
+    if (input.max_length) ctrl.maxLength = input.max_length;
+  }
+  wrap.append(ctrl);
+  return { input, ctrl, wrap };
+}
+
+function readInputs(fieldControls) {
+  const inputs = {};
+  fieldControls.forEach(function (f) {
+    if (f.input.type === "toggle") {
+      inputs[f.input.id] = f.ctrl.checked;
+    } else if (f.input.type === "number") {
+      const n = Number(f.ctrl.value);
+      inputs[f.input.id] = Number.isFinite(n) ? n : null;
+    } else {
+      inputs[f.input.id] = f.ctrl.value;
+    }
+  });
+  return inputs;
+}
+
+function appendLog(line) {
+  const logEl = document.getElementById("action-log");
+  logEl.hidden = false;
+  logEl.textContent += line + "\n";
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function runAction(action, fieldControls, statusEl) {
+  const inputs = readInputs(fieldControls);
+  if (action.confirm || action.danger) {
+    if (!window.confirm("Run \"" + action.label + "\"?")) return;
+  }
+  ACTION_STATE.buttons.forEach(function (b) { b.disabled = true; });
+  ACTION_STATE.currentAction = action;
+  document.getElementById("action-log").textContent = "";
+  appendLog("$ " + action.id);
+  statusEl.textContent = action.label + ": starting…";
+  try {
+    const res = await window.vault.invoke(action.id, inputs, { confirmed: true });
+    ACTION_STATE.currentJob = res.job_id;
+    statusEl.textContent = action.label + ": running (job " + res.job_id + ")";
+  } catch (err) {
+    statusEl.textContent = action.label + ": failed to start — " + err.message;
+    ACTION_STATE.buttons.forEach(function (b) { b.disabled = false; });
+  }
+}
+
+function setupActionEvents() {
+  if (!window.vault) return;
+  window.vault.onEvent(function (msg) {
+    if (!ACTION_STATE.currentJob || msg.job_id !== ACTION_STATE.currentJob) return;
+    const ev = msg.event || {};
+    const statusEl = document.getElementById("action-status");
+    if (ev.type === "log") {
+      const prefix = ev.stream === "stderr" ? "[stderr] " : "";
+      appendLog(prefix + (ev.line || ""));
+    } else if (ev.type === "command_start") {
+      appendLog("$ " + (ev.argv || []).join(" "));
+    } else if (ev.type === "command_end") {
+      if (ev.timed_out) appendLog("[timed out]");
+      else if (ev.exit_code !== 0 && ev.exit_code !== null && ev.exit_code !== undefined) appendLog("[exit " + ev.exit_code + "]");
+    } else if (ev.type === "result") {
+      const label = ACTION_STATE.currentAction ? ACTION_STATE.currentAction.label : "";
+      const status = ev.status || "done";
+      let text = label + ": " + status;
+      if (ev.error) text += " — " + ev.error;
+      statusEl.textContent = text;
+      appendLog("=> " + status + (ev.error ? ": " + ev.error : ""));
+      ACTION_STATE.currentJob = null;
+      ACTION_STATE.buttons.forEach(function (b) { b.disabled = false; });
+    }
+  });
+}
+
+async function initActions() {
+  const section = document.getElementById("actions-section");
+  if (!section || !window.vault) return;
+  try {
+    const schema = await window.vault.actions();
+    const actions = schema.actions || [];
+    if (schema.error) {
+      section.hidden = false;
+      document.getElementById("action-status").textContent = "backend error: " + schema.error;
+      return;
+    }
+    if (!actions.length) return;
+    const actionsEl = document.getElementById("actions");
+    const statusEl = document.getElementById("action-status");
+    actionsEl.replaceChildren();
+    actions.forEach(function (action) {
+      const block = el("div", "action");
+      const head = el("div", "action-head");
+      const titleWrap = el("div");
+      titleWrap.append(el("div", "action-name", action.label || action.id));
+      if (action.description) titleWrap.append(el("div", "action-desc", action.description));
+      const button = el("button", "btn " + (action.danger ? "danger" : "primary"), action.label || "Run");
+      button.type = "button";
+      head.append(titleWrap, button);
+      block.append(head);
+      const fieldControls = [];
+      if (action.inputs && action.inputs.length) {
+        const fields = el("div", "action-fields");
+        action.inputs.forEach(function (input) {
+          const fc = fieldControl(input);
+          fieldControls.push(fc);
+          fields.append(fc.wrap);
+        });
+        block.append(fields);
+      }
+      button.addEventListener("click", function () { runAction(action, fieldControls, statusEl); });
+      ACTION_STATE.buttons.push(button);
+      actionsEl.append(block);
+    });
+    section.hidden = false;
+    setupActionEvents();
+  } catch (err) {
+    // file:// or server not running: actions unavailable, keep the page working.
+  }
+}
+
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", initActions);
+} else {
+  initActions();
+}
 </script>
 </body>
 </html>
