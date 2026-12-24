@@ -68,6 +68,7 @@ Two supported forms (personal profiles are local-only and gitignored):
 - `Skills/vault/docs-review/SKILL.md` — review a project's docs structure against the guide; report verdict + next action (read-only).
 - `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
 - `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.
+- `Skills/vault/url-open/SKILL.md` — open an http(s) URL in the user's default browser via detached `xdg-open`.
 
 ### `external/` — imported / third-party skills
 
