@@ -40,6 +40,7 @@ Quick routing:
 - Add/change/remove doc → follow `Docs/README.md`; update `INDEX.md`; validate.
 - Add/change/remove skill → choose category: vault-owned skills in `Skills/vault/<id>/` (e.g. `agent-vault`, `agent-panels`); imported/third-party skills in `Skills/external/<id>/`; user-authored skills in `Skills/personal/<id>/`; each needs `SKILL.md` (lowercase kebab ID, frontmatter `name` + `description`); update `INDEX.md`; validate.
 - Panels → load the `agent-panels` skill; follow `Panels/README.md` and `Panels/_TEMPLATE/`.
+- Project docs structure → use `docs-review` (review/decide), `docs-promote` (advance tier), `docs-refactor` (cleanup/accuracy/links).
 - Add/change/remove MCP guide → `MCPs/<id>/SETUP.md`; update `INDEX.md`; wire/verify live OpenCode + T3 config separately (see `references/wiring.md`).
 - Add/change/remove a section or an item type → follow the section workflow in `references/workflows.md`.
 - Import from a project or external source → follow the import workflow in `references/workflows.md`.

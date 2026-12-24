@@ -34,6 +34,7 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 
 - `Docs/styles/README.md` — style docs contract (add/change/remove/reference).
 - `Docs/styles/terminal-minimal-dark.md` — reusable dark monospace design language (portable core + token defaults + Web/TUI/native/CLI recipes + scale/accessibility).
+- `Docs/styles/blueprint-schematic.md` — engineering blueprint/drafting-sheet style (grid blue ground, cyan hairlines, sheet/figure annotations, stamps, mono uppercase).
 - Template: `Docs/styles/_TEMPLATE.md`.
 
 ### Tools (on demand)
@@ -62,6 +63,9 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 - `Skills/vault/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
 - `Skills/vault/agent-panels/SKILL.md` — create/update/preview/remove HTML panels under `Panels/<Project>/<panel>/` (see `Panels/README.md`).
+- `Skills/vault/docs-review/SKILL.md` — review a project's docs structure against the guide; report verdict + next action (read-only).
+- `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
+- `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.
 
 ### `external/` — imported / third-party skills
 
