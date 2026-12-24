@@ -27,6 +27,10 @@ Check: <verification command/result>
 
 (Only include `Why`/`What`/`Check` when they add useful information.)
 
+## Pull request message structure
+
+See [pull-request-messages.md](pull-request-messages.md) for the PR title/description format (whole-branch summary), rules, examples, and the T3 Code instruction.
+
 ## Rules
 
 - **Commit only when the user explicitly asks.** Never auto-commit after edits.
