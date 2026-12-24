@@ -12,8 +12,10 @@ Use when a task involves building or maintaining project progress UIs in `Panels
 ## Read first
 
 - `Panels/README.md` — layout, contract, create/update/remove guide, live data rules.
-- `Panels/_TEMPLATE/` — `index.html`, `data.json`, `README.md` starter.
-- `Docs/styles/terminal-minimal-dark.md` — default terminal minimal dark style for dashboards/panels.
+- `Panels/_TEMPLATE/` — starter copy for new panels.
+- `Panels/_EXAMPLES/component-gallery/index.html` — tracked reference page showing component patterns in the default style; reuse/adapt its snippets when building panels.
+- `Docs/styles/terminal-minimal-dark.md` — default panel style (the dashboard style; use another style only if the user/project picks one).
+- `Rules/rule-panel-style.md` — panel style rule (dashboard style is the default).
 - The project's profile/docs for what to show.
 
 ## Quick workflow

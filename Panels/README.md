@@ -26,7 +26,9 @@ Panels/
 ## Contract
 
 - Every panel folder must contain `index.html`; all extra files stay inside that panel folder and are referenced with relative paths.
+- **Style:** the default panel style is the dashboard style (`Docs/styles/terminal-minimal-dark.md` — flat mono dark list style, no cards/shadows/gradients); use another `Docs/styles/<style-id>.md` if the user/project selects one. Start from `Panels/_TEMPLATE/` for the default.
 - Keep panels self-contained by default (inline CSS/JS; no remote CDNs/dependencies unless the user requests them).
+- **Reference example:** `Panels/_EXAMPLES/component-gallery/index.html` (+ `data.json`) is the tracked example of the default style and available component patterns (buttons, tags, stats, progress bars, segmented bar, tabs, forms, table/pagination, code/log, accordion/details, callouts, dialog, toast, key-value, timeline, live polling). Reuse/adapt snippets from there rather than inventing new component styles. `_EXAMPLES/` is not served as a panel.
 - Never put secrets, tokens, credentials, or private keys in panels or data files.
 - **Static + live data:** embed fallback data in `index.html`; optionally keep `data.json` beside it. Served by the vault's Python server (`scripts/panels_server.py`), files are served with no-cache headers and an injected SSE auto-refresh script: changing any file in the panel folder (`index.html`, `data.json`, assets) reloads open pages automatically — no manual refresh. The template also polls `./data.json` every 5 seconds when served over HTTP and updates the DOM in place. Under `file://`, fetch is blocked and the embedded fallback renders.
 - Do not hand-edit the rendered DOM as the source of truth; edit `index.html` and `data.json`, then let the page render/poll.
@@ -81,11 +83,13 @@ Then open `http://127.0.0.1:8787/<Project>/<panel>/` (e.g. `http://127.0.0.1:878
 - The server serves `Panels/` with no-cache headers and injects a small SSE script into HTML responses.
 - Change any file inside the panel folder (`index.html`, `data.json`, assets) → open browser pages reload automatically (no manual refresh).
 - **Management dashboard at `/`** (`http://127.0.0.1:8787/`):
-  - Lists all served panels; **Open ↗** opens a panel in a new browser tab.
-  - **Search bar** filters panels by project/panel name (query persists across auto-refresh).
-  - **Close serving** hides a panel and returns 404 for it (files stay in the vault; persisted in `Panels/.server_state.json`).
-  - Closed panels appear in a separate section with **Serve again** to restore serving.
-  - Dashboard auto-refreshes on panel/state changes.
+  - **Project docs** section lists local profiles from `Docs/projects/` (single-file `Project.md` or folder `Project/README.md`); clicking opens the rendered docs viewer at `/__docs/<Project>/` (folder profiles get a file sidebar). Markdown headings/code/tables/links render; docs changes auto-reload the viewer/dashboard.
+  - **Panels** section:
+    - Lists all served panels; **Open ↗** opens a panel in a new browser tab.
+    - **Search bar** filters project docs + panels by name (query persists across auto-refresh).
+    - **Close serving** hides a panel and returns 404 for it (files stay in the vault; persisted in `Panels/.server_state.json`).
+    - Closed panels appear in a separate section with **Serve again** to restore serving.
+  - Dashboard auto-refreshes on panel/docs/state changes.
 - Keep the server running while working on panels; stop with `Ctrl+C`.
 - T3 preview can target the environment port (`kind: environment-port`, port `8787`, path `/<Project>/<panel>/`) when available; otherwise open the URL in a browser.
 - The static T3 Code asset URL (`/api/assets/...`) is just a file view and does not run this Python server; prefer the Python server for panel work.

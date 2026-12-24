@@ -23,6 +23,7 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 - `Rules/rule-project-docs.md` — if a project has no vault profile yet, ask if they want project docs created; create minimal profile + INDEX entry only if yes.
 - `Rules/rule-tool-docs.md` — read `Docs/tools/<tool>/` before setup/build/install; link tool docs from project profiles.
 - `Rules/rule-no-commits.md` — never `git commit`/rewrite history/push unless the user explicitly asks.
+- `Rules/rule-panel-style.md` — default panel style is the dashboard style (`Docs/styles/terminal-minimal-dark.md`); use another style only if the user/project picks one.
 
 ## Docs
 
@@ -88,8 +89,9 @@ Two supported forms (personal profiles are local-only and gitignored):
 
 ## Panels
 
-- `Panels/README.md` — contract + guide: layout, create/update/remove panels/projects/files, static vs live data, Python server + management dashboard (search/open/close), validation.
-- `Panels/_TEMPLATE/index.html` + `data.json` — starter panel with embedded fallback + live polling.
+- `Panels/README.md` — contract + guide: layout, create/update/remove panels/projects/files, default style, static vs live data, Python server + management dashboard (search/open/close), validation.
+- `Panels/_TEMPLATE/` — starter panel (`index.html`, `data.json`, `README.md`).
+- `Panels/_EXAMPLES/component-gallery/` — tracked reference component gallery (default style; reuse snippets; not served as a panel).
 - Personal panels live at `Panels/<Project>/<panel>/` (local-only; gitignored).
 
 ## Global wiring

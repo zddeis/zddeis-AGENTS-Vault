@@ -5,100 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Panel</title>
 <style>
-  :root {
-    --bg: #0b0f17;
-    --panel: #111827;
-    --panel-2: #0f1622;
-    --line: #223047;
-    --text: #e6edf7;
-    --muted: #8ea0b8;
-    --accent: #2dd4bf;
-  }
+  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    padding: 20px;
-    background: radial-gradient(1200px 500px at 10% -10%, #172554 0%, transparent 60%), var(--bg);
-    color: var(--text);
-    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0; padding: 28px 20px;
+    background: #0a0a0a; color: #d4d4d4;
+    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
-  .panel {
-    max-width: 900px;
-    margin: 0 auto;
-    background: linear-gradient(180deg, rgba(17,24,39,.96), rgba(11,15,23,.96));
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 18px 60px rgba(0,0,0,.45);
-  }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
-  .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .badge { font-size: 11px; color: #99f6e4; background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.35); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
-  .stat .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
-  .stat .hint { color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 16px 0 10px; }
-  .bars { display: grid; gap: 12px; }
-  .row { display: grid; grid-template-columns: 160px 1fr 84px; gap: 10px; align-items: center; }
-  .name { font-size: 13px; }
-  .track { height: 10px; background: #0a0f18; border: 1px solid #1b2940; border-radius: 999px; overflow: hidden; }
-  .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
-  .row:nth-child(2) .fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
-  .row:nth-child(3) .fill { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
-  .row:nth-child(4) .fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-  .row:nth-child(5) .fill { background: linear-gradient(90deg, #f43f5e, #fb7185); }
-  .val { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-  .footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-  .updated { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .panel { max-width: 760px; margin: 0 auto; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #222; }
+  .title { font-size: 15px; font-weight: 600; color: #f4f4f4; letter-spacing: -.01em; }
+  .sub { color: #737373; font-size: 12px; margin-top: 2px; }
+  .updated { color: #525252; font-size: 11px; margin-top: 4px; }
+  .badge { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #a3a3a3; border: 1px solid #333; border-radius: 4px; padding: 3px 7px; white-space: nowrap; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #222; }
+  .stat { padding: 12px 12px 12px 0; }
+  .stat + .stat { border-left: 1px solid #222; padding-left: 12px; }
+  .stat .label { color: #737373; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .value { font-size: 18px; font-weight: 600; color: #f4f4f4; margin-top: 4px; }
+  .stat .hint { color: #525252; font-size: 11px; margin-top: 2px; }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #737373; margin: 18px 0 8px; }
+  .bars { display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: 160px 1fr 70px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #1c1c1c; }
+  .name { font-size: 12px; color: #d4d4d4; }
+  .track { height: 8px; background: #111; border: 1px solid #333; overflow: hidden; }
+  .fill { height: 100%; background: #a3a3a3; opacity: .8; }
+  .val { font-size: 11px; color: #737373; text-align: right; font-variant-numeric: tabular-nums; }
+  .footer { display: flex; justify-content: space-between; gap: 12px; color: #525252; font-size: 11px; margin-top: 18px; padding-top: 10px; border-top: 1px solid #222; }
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .row { grid-template-columns: 110px 1fr 64px; }
+    .stat { padding: 10px 0; }
+    .stat + .stat { border-left: none; }
+    .stat:nth-child(even) { border-left: 1px solid #222; padding-left: 12px; }
+    .stat:nth-child(n+3) { border-top: 1px solid #222; }
+    .row { grid-template-columns: 110px 1fr 60px; }
   }
 </style>
 </head>
 <body>
-  <div class="panel">
-    <div class="top">
+  <main class="panel">
+    <header class="top">
       <div>
         <div class="title" id="title">Project Progress</div>
         <div class="sub" id="subtitle">Demo panel</div>
         <div class="updated" id="updated"></div>
       </div>
       <div class="badge" id="badge">LIVE</div>
-    </div>
+    </header>
     <div class="stats" id="stats"></div>
     <div class="section-title">Progress</div>
     <div class="bars" id="bars"></div>
-    <div class="footer">
+    <footer class="footer">
       <span id="footerLeft"></span>
       <span id="footerRight"></span>
-    </div>
-  </div>
+    </footer>
+  </main>
 
 <script>
 const FALLBACK_DATA = {
-  title: "Project Progress",
-  subtitle: "Demo panel · placeholder data",
-  badge: "LIVE",
-  updated: "Fallback data (file:// or data.json unavailable)",
-  metrics: [
-    { label: "Tasks done", value: "18 / 24", hint: "75% complete" },
-    { label: "Tests passing", value: "142", hint: "0 failing" },
-    { label: "Open issues", value: "3", hint: "1 blocked" },
-    { label: "Est. remaining", value: "2h", hint: "mock estimate" }
+  "title": "Project Progress",
+  "subtitle": "Demo panel · placeholder data",
+  "badge": "LIVE",
+  "updated": "Fallback data (file:// or data.json unavailable)",
+  "metrics": [
+    { "label": "Tasks done", "value": "18 / 24", "hint": "75% complete" },
+    { "label": "Tests passing", "value": "142", "hint": "0 failing" },
+    { "label": "Open issues", "value": "3", "hint": "1 blocked" },
+    { "label": "Est. remaining", "value": "2h", "hint": "mock estimate" }
   ],
-  bars: [
-    { label: "Core systems", percent: 82, value: "82%" },
-    { label: "UI panels", percent: 54, value: "54%" },
-    { label: "Documentation", percent: 66, value: "66%" },
-    { label: "Testing", percent: 31, value: "31%" },
-    { label: "Polish", percent: 12, value: "12%" }
+  "bars": [
+    { "label": "Core systems", "percent": 82, "value": "82%" },
+    { "label": "UI panels", "percent": 54, "value": "54%" },
+    { "label": "Documentation", "percent": 66, "value": "66%" },
+    { "label": "Testing", "percent": 31, "value": "31%" },
+    { "label": "Polish", "percent": 12, "value": "12%" }
   ],
-  footerLeft: "Project: demo · Agent: build",
-  footerRight: "Placeholder panel · no real data"
+  "footerLeft": "Project: demo · Agent: build",
+  "footerRight": "Placeholder panel · no real data"
 };
 
 function el(tag, className, text) {

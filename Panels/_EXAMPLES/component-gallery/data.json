@@ -1,0 +1,20 @@
+{
+  "title": "Component Gallery",
+  "subtitle": "Mock lab panel · UI component showcase",
+  "badge": "KIT",
+  "updated": "placeholder data · all components",
+  "metrics": [
+    { "label": "Healthy", "value": "99.9%", "hint": "mock uptime" },
+    { "label": "Components", "value": "28", "hint": "sample widgets" },
+    { "label": "Events", "value": "1,024", "hint": "fake count" },
+    { "label": "Latency", "value": "42 ms", "hint": "placeholder" }
+  ],
+  "bars": [
+    { "label": "Coverage", "percent": 82, "value": "82%" },
+    { "label": "Adoption", "percent": 54, "value": "54%" },
+    { "label": "Docs", "percent": 66, "value": "66%" },
+    { "label": "Polish", "percent": 31, "value": "31%" }
+  ],
+  "footerLeft": "lab / component-gallery · mock panel",
+  "footerRight": "placeholder data only"
+}

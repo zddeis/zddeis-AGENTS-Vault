@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component Gallery — lab/component-gallery</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px;
+    background: #0a0a0a; color: #d4d4d4;
+    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  main { max-width: 1060px; margin: 0 auto; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #222; }
+  .title { color: #f4f4f4; font-size: 15px; font-weight: 600; }
+  .sub, .updated { color: #737373; font-size: 12px; margin-top: 2px; }
+  .updated { color: #525252; font-size: 11px; }
+  .badge { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #a3a3a3; border: 1px solid #333; border-radius: 4px; padding: 3px 7px; white-space: nowrap; }
+  h2 { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: #737373; margin: 24px 0 8px; }
+  h3 { font-size: 12px; font-weight: 600; color: #e5e5e5; margin: 0 0 8px; }
+  .muted { color: #737373; }
+  .mono { font-family: inherit; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .grid { display: grid; gap: 12px; }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #222; border-bottom: 1px solid #222; margin-top: 16px; }
+  .stat { padding: 12px 12px 12px 0; }
+  .stat + .stat { border-left: 1px solid #222; padding-left: 12px; }
+  .stat .label { font-size: 11px; color: #737373; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .value { font-size: 18px; font-weight: 600; color: #f4f4f4; margin-top: 4px; }
+  .stat .hint { font-size: 11px; color: #525252; margin-top: 2px; }
+  .box { border: 1px solid #222; padding: 12px; }
+  .box + .box { margin-top: 10px; }
+  .divider { height: 1px; background: #222; margin: 10px 0; }
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 130px 1fr 60px; gap: 10px; align-items: center; padding: 4px 0; }
+  .track { height: 8px; background: #111; border: 1px solid #333; overflow: hidden; }
+  .fill { height: 100%; background: #a3a3a3; opacity: .8; }
+  .val { font-size: 11px; color: #737373; text-align: right; }
+  .segmented { display: flex; height: 10px; border: 1px solid #333; background: #111; overflow: hidden; }
+  .segmented span { display: block; height: 100%; border-right: 1px solid #0a0a0a; }
+  .seg-a { width: 46%; background: #e5e5e5; }
+  .seg-b { width: 28%; background: #a3a3a3; }
+  .seg-c { width: 16%; background: #737373; }
+  .seg-d { width: 10%; background: #525252; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { border: 1px solid #333; border-radius: 4px; padding: 2px 7px; font-size: 11px; color: #a3a3a3; }
+  .tag.ok { color: #d4d4d4; border-color: #525252; }
+  .tag.warn { color: #fbbf24; border-color: #6b5320; }
+  .tag.err { color: #f87171; border-color: #6b2b2b; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: #737373; }
+  .dot.ok { background: #86efac; }
+  .dot.warn { background: #fbbf24; }
+  .dot.err { background: #f87171; }
+  .btn { font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid #333; border-radius: 4px; background: transparent; color: #d4d4d4; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: #666; color: #f4f4f4; background: #111; }
+  .btn.primary { background: #d4d4d4; border-color: #d4d4d4; color: #0a0a0a; }
+  .btn.primary:hover { background: #f4f4f4; }
+  .btn.danger { color: #f87171; border-color: #4a2424; }
+  .btn.danger:hover { border-color: #7f1d1d; background: #1a0c0c; color: #fecaca; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .icon-btn { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; padding: 0; border: 1px solid #333; border-radius: 4px; background: transparent; color: #a3a3a3; cursor: pointer; }
+  .icon-btn:hover { border-color: #666; color: #f4f4f4; }
+  .input, .select, .textarea { font: inherit; color: #e5e5e5; background: #111; border: 1px solid #333; border-radius: 4px; padding: 5px 8px; outline: none; }
+  .input:focus, .select:focus, .textarea:focus { border-color: #666; }
+  .input::placeholder, .textarea::placeholder { color: #525252; }
+  .textarea { resize: vertical; min-height: 64px; width: 100%; }
+  label.check { display: inline-flex; gap: 6px; align-items: center; color: #d4d4d4; }
+  input[type="checkbox"], input[type="radio"] { accent-color: #a3a3a3; }
+  input[type="range"] { accent-color: #a3a3a3; width: 140px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .switch input { display: none; }
+  .switch .track { width: 32px; height: 16px; border: 1px solid #444; background: #111; position: relative; }
+  .switch .knob { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; background: #737373; }
+  .switch input:checked + .track .knob { left: 18px; background: #d4d4d4; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid #222; margin-bottom: 12px; }
+  .tab { font: inherit; background: none; border: none; border-bottom: 2px solid transparent; color: #737373; padding: 6px 8px; cursor: pointer; }
+  .tab:hover { color: #e5e5e5; }
+  .tab.active { color: #f4f4f4; border-bottom-color: #d4d4d4; }
+  .tab-panel[hidden] { display: none; }
+  .table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #737373; font-weight: 500; border-bottom: 1px solid #333; padding: 6px 8px; }
+  .table td { border-bottom: 1px solid #1c1c1c; padding: 6px 8px; color: #d4d4d4; }
+  .table tr:hover td { background: #111; }
+  .code { display: block; margin: 0; padding: 10px 12px; border: 1px solid #222; background: #0d0d0d; color: #d4d4d4; font: 12px/1.5 ui-monospace, monospace; overflow: auto; white-space: pre; }
+  .log { border: 1px solid #222; background: #0d0d0d; padding: 10px 12px; font-size: 12px; color: #a3a3a3; }
+  .log .dim { color: #525252; } .log .err { color: #f87171; } .log .ok { color: #86efac; }
+  details { border-bottom: 1px solid #222; }
+  summary { cursor: pointer; padding: 8px 0; color: #e5e5e5; }
+  details[open] summary { color: #f4f4f4; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; font-size: 12px; }
+  .kv dt { color: #737373; } .kv dd { margin: 0; color: #d4d4d4; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1c1c1c; font-size: 12px; }
+  .timeline time { color: #525252; min-width: 58px; }
+  .callout { border: 1px solid #222; border-left: 2px solid #a3a3a3; padding: 10px 12px; font-size: 12px; color: #d4d4d4; }
+  .callout.warn { border-left-color: #fbbf24; }
+  .callout.err { border-left-color: #f87171; }
+  .toast-wrap { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 10; }
+  .toast { border: 1px solid #333; background: #0a0a0a; color: #d4d4d4; padding: 8px 12px; font-size: 12px; }
+  dialog { background: #0a0a0a; color: #d4d4d4; border: 1px solid #333; border-radius: 4px; padding: 16px; max-width: 360px; }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  .pagination { display: flex; gap: 4px; align-items: center; }
+  .page { border: 1px solid #333; color: #a3a3a3; padding: 3px 7px; font-size: 11px; text-decoration: none; }
+  .page.active { color: #0a0a0a; background: #d4d4d4; border-color: #d4d4d4; }
+  .spinner { width: 14px; height: 14px; border: 2px solid #333; border-top-color: #d4d4d4; border-radius: 50%; display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .footer { display: flex; justify-content: space-between; gap: 12px; color: #525252; font-size: 11px; margin-top: 22px; padding-top: 10px; border-top: 1px solid #222; }
+  @media (max-width: 760px) {
+    .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat { padding: 10px 0; }
+    .stat + .stat { border-left: none; }
+    .stat:nth-child(even) { border-left: 1px solid #222; padding-left: 12px; }
+    .stat:nth-child(n+3) { border-top: 1px solid #222; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <div class="title" id="title">Component Gallery</div>
+      <div class="sub" id="subtitle">Mock lab panel · UI component showcase</div>
+      <div class="updated" id="updated">placeholder data · all components</div>
+    </div>
+    <span class="badge" id="badge">KIT</span>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>Buttons &amp; icons</h2>
+  <div class="row">
+    <button class="btn primary">Primary</button>
+    <button class="btn">Default</button>
+    <button class="btn danger">Danger</button>
+    <button class="btn" disabled>Disabled</button>
+    <button class="icon-btn" title="Search" aria-label="Search">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
+    </button>
+    <button class="icon-btn" title="Close" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <span class="spinner" aria-label="loading"></span>
+    <span class="muted">loading…</span>
+  </div>
+
+  <h2>Progress &amp; meters</h2>
+  <div class="grid cols-2">
+    <div class="bars" id="bars"></div>
+    <div class="box">
+      <h3>Segmented bar</h3>
+      <div class="segmented" aria-label="Segmented distribution">
+        <span class="seg-a"></span><span class="seg-b"></span><span class="seg-c"></span><span class="seg-d"></span>
+      </div>
+      <div class="row between" style="margin-top:6px;font-size:11px;color:#737373">
+        <span>ready 46%</span><span>active 28%</span><span>queued 16%</span><span>failed 10%</span>
+      </div>
+      <div class="divider"></div>
+      <h3>Gauge / meter</h3>
+      <div class="row">
+        <div class="track" style="flex:1"><div class="fill" style="width:73%"></div></div>
+        <span class="val">73%</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="dot ok"></span><span class="muted">server ok</span>
+        <span class="dot warn"></span><span class="muted">queue warm</span>
+        <span class="dot err"></span><span class="muted">0 errors</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Tags, badges &amp; status</h2>
+  <div class="badges">
+    <span class="tag">default</span>
+    <span class="tag ok">ready</span>
+    <span class="tag warn">warning</span>
+    <span class="tag err">error</span>
+    <span class="tag">v1.2.3</span>
+    <span class="tag">local-only</span>
+  </div>
+
+  <h2>Tabs</h2>
+  <div class="box">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="activity">Activity</button>
+      <button class="tab" data-tab="config">Config</button>
+    </div>
+    <div class="tab-panel" id="tab-overview">
+      <h3>Overview</h3>
+      <p class="muted" style="margin:0">Tabs switch panels client-side; no reload. Use for grouping related sections.</p>
+    </div>
+    <div class="tab-panel" id="tab-activity" hidden>
+      <ul class="timeline">
+        <li><time>09:41</time><span>build started</span></li>
+        <li><time>09:42</time><span>tests passed (142)</span></li>
+        <li><time>09:43</time><span>artifact uploaded</span></li>
+      </ul>
+    </div>
+    <div class="tab-panel" id="tab-config" hidden>
+      <dl class="kv">
+        <dt>environment</dt><dd>local-dev</dd>
+        <dt>mode</dt><dd>mock</dd>
+        <dt>region</dt><dd>home-lab</dd>
+        <dt>debug</dt><dd>enabled</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h2>Form controls</h2>
+  <div class="box">
+    <div class="grid cols-2">
+      <label>Text input<br><input class="input" type="text" placeholder="placeholder text" style="margin-top:4px;width:100%"></label>
+      <label>Select<br>
+        <select class="select" style="margin-top:4px;width:100%">
+          <option>Option A</option><option>Option B</option><option>Option C</option>
+        </select>
+      </label>
+      <label>Textarea<br><textarea class="textarea" placeholder="write something…" style="margin-top:4px"></textarea></label>
+      <div>
+        <div class="row" style="margin-bottom:6px"><label class="check"><input type="checkbox" checked> checkbox on</label><label class="check"><input type="checkbox"> checkbox off</label></div>
+        <div class="row" style="margin-bottom:8px"><label class="check"><input type="radio" name="radio-demo" checked> radio a</label><label class="check"><input type="radio" name="radio-demo"> radio b</label></div>
+        <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span><span>toggle switch</span></label>
+        <div class="row" style="margin-top:8px"><input type="range" min="0" max="100" value="65" oninput="document.getElementById('rangeOut').textContent=this.value+'%'"><span class="val" id="rangeOut">65%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Table</h2>
+  <table class="table">
+    <thead><tr><th>Name</th><th>Status</th><th>Owner</th><th>Updated</th></tr></thead>
+    <tbody>
+      <tr><td>alpha-service</td><td><span class="tag ok">ready</span></td><td>team-a</td><td>2m ago</td></tr>
+      <tr><td>beta-worker</td><td><span class="tag warn">warning</span></td><td>team-b</td><td>8m ago</td></tr>
+      <tr><td>gamma-index</td><td><span class="tag err">error</span></td><td>team-c</td><td>1h ago</td></tr>
+    </tbody>
+  </table>
+  <div class="row between" style="margin-top:8px">
+    <span class="muted" style="font-size:11px">Showing 3 of 12 rows</span>
+    <div class="pagination"><a class="page" href="#">‹</a><a class="page active" href="#">1</a><a class="page" href="#">2</a><a class="page" href="#">3</a><a class="page" href="#">›</a></div>
+  </div>
+
+  <h2>Code &amp; log</h2>
+  <div class="grid cols-2">
+    <pre class="code">function greet(name) {
+  return "hello, " + name;
+}
+greet("vault");</pre>
+    <div class="log">
+      <div class="dim">$ ./run --mock</div>
+      <div>starting service…</div>
+      <div class="ok">✓ tests passed</div>
+      <div class="dim">warn: queue depth 3</div>
+      <div class="err">✗ sample error (not real)</div>
+    </div>
+  </div>
+
+  <h2>Details / accordion</h2>
+  <details open><summary>What is this panel?</summary><p class="muted" style="margin:0 0 8px">A mock showcase of common UI components in the default terminal-minimal-dark style.</p></details>
+  <details><summary>Another collapsible section</summary><p class="muted" style="margin:0 0 8px">Click summary to expand/collapse.</p></details>
+  <details><summary>Keyboard &amp; accessibility</summary><p class="muted" style="margin:0 0 8px">Native controls: buttons, inputs, details, dialog, tables.</p></details>
+
+  <h2>Callouts</h2>
+  <div class="callout" style="margin-bottom:8px"><strong>Info</strong> — neutral callout with a flat left border.</div>
+  <div class="callout warn" style="margin-bottom:8px"><strong>Warning</strong> — something might need attention.</div>
+  <div class="callout err"><strong>Error</strong> — mock error message, no real failure.</div>
+
+  <h2>Dialog &amp; toast</h2>
+  <div class="row">
+    <button class="btn" id="openDialog">Open dialog</button>
+    <button class="btn" id="showToast">Show toast</button>
+  </div>
+  <dialog id="demoDialog">
+    <h3 style="margin-bottom:8px">Mock dialog</h3>
+    <p class="muted" style="margin-top:0">This is a native HTML dialog with a flat dark style.</p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" id="closeDialog">Close</button>
+      <button class="btn primary">Confirm</button>
+    </div>
+  </dialog>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <h2>Key / value</h2>
+  <dl class="kv">
+    <dt>project</dt><dd>lab</dd>
+    <dt>panel</dt><dd>component-gallery</dd>
+    <dt>style</dt><dd>terminal-minimal-dark</dd>
+    <dt>status</dt><dd>served</dd>
+    <dt>path</dt><dd>Panels/lab/component-gallery/index.html</dd>
+  </dl>
+
+  <h2>Timeline / feed</h2>
+  <ul class="timeline">
+    <li><time>09:00</time><span>Panel created</span></li>
+    <li><time>09:05</time><span>Mock data generated</span></li>
+    <li><time>09:10</time><span>Components added</span></li>
+    <li><time>09:15</time><span>Preview refreshed</span></li>
+  </ul>
+
+  <footer class="footer">
+    <span id="footerLeft">lab / component-gallery · mock panel</span>
+    <span id="footerRight">placeholder data only</span>
+  </footer>
+</main>
+
+<script>
+const FALLBACK_DATA = {
+  "title": "Component Gallery",
+  "subtitle": "Mock lab panel · UI component showcase",
+  "badge": "KIT",
+  "updated": "placeholder data · all components",
+  "metrics": [
+    { "label": "Healthy", "value": "99.9%", "hint": "mock uptime" },
+    { "label": "Components", "value": "28", "hint": "sample widgets" },
+    { "label": "Events", "value": "1,024", "hint": "fake count" },
+    { "label": "Latency", "value": "42 ms", "hint": "placeholder" }
+  ],
+  "bars": [
+    { "label": "Coverage", "percent": 82, "value": "82%" },
+    { "label": "Adoption", "percent": 54, "value": "54%" },
+    { "label": "Docs", "percent": 66, "value": "66%" },
+    { "label": "Polish", "percent": 31, "value": "31%" }
+  ],
+  "footerLeft": "lab / component-gallery · mock panel",
+  "footerRight": "placeholder data only"
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function render(data) {
+  const d = data || FALLBACK_DATA;
+  document.getElementById("title").textContent = d.title || "";
+  document.getElementById("subtitle").textContent = d.subtitle || "";
+  document.getElementById("updated").textContent = d.updated || "";
+  document.getElementById("badge").textContent = d.badge || "";
+  document.getElementById("footerLeft").textContent = d.footerLeft || "";
+  document.getElementById("footerRight").textContent = d.footerRight || "";
+
+  const stats = document.getElementById("stats");
+  stats.replaceChildren();
+  (d.metrics || []).forEach((m) => {
+    const stat = el("div", "stat");
+    stat.append(el("div", "label", m.label || ""));
+    stat.append(el("div", "value", m.value || ""));
+    stat.append(el("div", "hint", m.hint || ""));
+    stats.append(stat);
+  });
+
+  const bars = document.getElementById("bars");
+  bars.replaceChildren();
+  (d.bars || []).forEach((b) => {
+    const row = el("div", "bar-row");
+    row.append(el("div", "name", b.label || ""));
+    const track = el("div", "track");
+    const fill = el("div", "fill");
+    const pct = Math.max(0, Math.min(100, Number(b.percent) || 0));
+    fill.style.width = pct + "%";
+    track.append(fill);
+    row.append(track);
+    row.append(el("div", "val", b.value || (pct + "%")));
+    bars.append(row);
+  });
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("./data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    render(await res.json());
+  } catch (err) {
+    // file:// or missing data.json: keep current/fallback render
+  }
+}
+
+document.querySelectorAll(".tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+    tab.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(function (p) { p.hidden = true; });
+    const target = document.getElementById("tab-" + tab.dataset.tab);
+    if (target) target.hidden = false;
+  });
+});
+
+const dialog = document.getElementById("demoDialog");
+document.getElementById("openDialog").addEventListener("click", function () {
+  if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+});
+document.getElementById("closeDialog").addEventListener("click", function () {
+  if (dialog.close) dialog.close(); else dialog.removeAttribute("open");
+});
+document.getElementById("showToast").addEventListener("click", function () {
+  const wrap = document.getElementById("toastWrap");
+  const toast = el("div", "toast", "mock toast — saved!");
+  wrap.append(toast);
+  setTimeout(function () { toast.remove(); }, 2500);
+});
+
+render(FALLBACK_DATA);
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
