@@ -2,6 +2,8 @@
 
 Guide for running multiple agents on one project while sharing the vault (`Docs/projects/<Project>/`) and project workspace.
 
+> Runnable skill: invoke `agent-orchestrator` (`Skills/vault/agent-orchestrator/SKILL.md`) to enforce the Lead → Workers → Reviewer → Integrate/Verify pipeline with per-task prompts (`references/prompts.md`).
+
 ## Principles
 
 - Prefer **harness-native messaging** (T3 `delegate_task` / child reports / shared thread / `task_status`) for live coordination. Files are fallback, not the default bus.

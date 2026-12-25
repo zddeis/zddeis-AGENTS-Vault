@@ -45,6 +45,7 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 - `Docs/tools/git/README.md` — Git tool guide: vault repo/remote, rules, common commands, safe recovery.
 - `Docs/tools/git/commit-messages.md` — custom commit message structure, types, scopes, rules, examples.
 - `Docs/tools/git/pull-request-messages.md` — PR title/description structure, types, scopes, rules, examples, T3 Code instruction.
+- `Docs/tools/vaultboard/README.md` — VaultBoard whiteboard workspace guide: run (local/Docker), config pointers, agent CLI/MCP, data/backup/upgrade, verification.
 
 ### Guides (on demand)
 
@@ -56,6 +57,9 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 Two supported forms (personal profiles are local-only and gitignored):
 - **Single file:** `Docs/projects/<Project>.md` — small projects; template `Docs/projects/_TEMPLATE.md`.
 - **Folder:** `Docs/projects/<Project>/README.md` — entry point/index for larger projects, plus topic `.md` files in the folder; template `Docs/projects/_TEMPLATE/`.
+
+Local profiles:
+- `Docs/projects/vault-board/README.md` — VaultBoard whiteboard workspace (L2 profile).
 
 ## Skills
 
@@ -69,7 +73,10 @@ Two supported forms (personal profiles are local-only and gitignored):
 - `Skills/vault/docs-review/SKILL.md` — review a project's docs structure against the guide; report verdict + next action (read-only).
 - `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
 - `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.
+- `Skills/vault/agent-orchestrator/SKILL.md` — multi-agent orchestration: when invoked, acts as lead and runs Lead → Workers → Reviewer → Integrate/Verify (spawns scoped workers with project/context, fresh read-only review, verification; prompts in `references/prompts.md`).
+- `Skills/vault/github-distribution/SKILL.md` — audit a project's docs/code and make it GitHub-ready for public distribution: select only applicable README/license/CI/releases/packages/Pages/security/community features, present list, ask user approval before implementing + settings checklist (catalog in `references/github-features.md`, templates in `references/templates.md`).
 - `Skills/vault/url-open/SKILL.md` — open an http(s) URL in the user's default browser via detached `xdg-open`.
+- `Skills/vault/vaultboard/SKILL.md` — operate VaultBoard boards/nodes/sidebar/docs via CLI, command API, or stdio MCP; prerequisites, ops/validation rules, workflow, safety, verification.
 
 ### `external/` — imported / third-party skills
 
@@ -89,6 +96,7 @@ Two supported forms (personal profiles are local-only and gitignored):
 - `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
 - `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
 - `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats.
+- `MCPs/vaultboard/SETUP.md` — VaultBoard local stdio MCP (`agent/vaultboard_agent.py mcp`) recipe: OpenCode V2/legacy wiring, T3 registry (live wiring configured project-scoped for `vault-board`; OpenCode global unchanged), verification, caveats, removal.
 
 ## Panels
 
