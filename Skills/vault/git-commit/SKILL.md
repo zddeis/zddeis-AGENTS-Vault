@@ -1,11 +1,11 @@
 ---
 name: Git Commit
-description: Commit the current repo changes using the vault's Git rules and commit-message format. When invoked, inspect status/diff, exclude secrets/local-only/generated files, run the project's relevant checks (vault validation), stage intended files, write a <type>(<scope>): summary + Why/What/Check message, create the commit, and report the hash. Does not push or rewrite history.
+description: Commit the current project repository's changes (not the vault — use git-vault-commit for that) using the vault's Git rules and commit-message format. When invoked, inspect status/diff, exclude secrets/local-only/generated files, run the project's relevant checks, stage intended files, write a <type>(<scope>): summary + Why/What/Check message, create the commit, and report the hash. Does not push or rewrite history.
 ---
 
 # Git Commit
 
-Invoking this skill is the user's explicit request to create a commit. **Commit only — do not push.**
+Invoking this skill is the user's explicit request to create a commit in the **current project repository** (not the vault — use `git-vault-commit` for the vault; this is still fine when the current repo is the vault, but the vault-specific skill enforces vault paths/validation). **Commit only — do not push.**
 
 Vault root: `~/projects/zddeis-AGENTS-Vault`
 

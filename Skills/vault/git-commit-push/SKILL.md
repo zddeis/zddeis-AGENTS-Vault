@@ -1,11 +1,11 @@
 ---
 name: Git Commit Push
-description: Commit the current repo changes using the vault's Git rules and commit-message format, then push the current branch to its remote. When invoked, inspect status/diff/upstream, exclude secrets/local-only/generated files, run the project's relevant checks (vault validation), create the commit, push safely (no force/history rewrite), handle non-fast-forward by stopping, and verify the branch is synced.
+description: Commit the current project repository's changes (not the vault — use git-vault-commit-push for that) using the vault's Git rules and commit-message format, then push the current branch to its remote. When invoked, inspect status/diff/upstream, exclude secrets/local-only/generated files, run the project's relevant checks, create the commit, push safely (no force/history rewrite), handle non-fast-forward by stopping, and verify the branch is synced.
 ---
 
 # Git Commit Push
 
-Invoking this skill is the user's explicit request to **commit and push**. Use `git-commit` rules/format and then push safely.
+Invoking this skill is the user's explicit request to **commit and push** in the **current project repository** (not the vault — use `git-vault-commit-push` for the vault). Use `git-commit` rules/format and then push safely.
 
 Vault root: `~/projects/zddeis-AGENTS-Vault`
 

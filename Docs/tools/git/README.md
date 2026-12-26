@@ -13,7 +13,11 @@ Shared tool documentation for Git usage across personal projects and this vault.
 
 See [commit-messages.md](commit-messages.md) for the required format, types, scopes, and examples.
 
-Skills: `git-commit` (commit only) and `git-commit-push` (commit + push safely) follow this guide and the rules below.
+Skills:
+- Current project repo: `git-commit` (commit only), `git-commit-push` (commit + push), `git-pull` (safe pull).
+- Vault repo (`~/projects/zddeis-AGENTS-Vault`): `git-vault-commit` (commit only), `git-vault-commit-push` (commit + push), `git-vault-pull` (safe pull + validate).
+
+All follow this guide and the rules below.
 
 Journal format:
 
