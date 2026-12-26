@@ -91,7 +91,8 @@ Local profiles:
 - `Skills/external/effect/SKILL.md` — Effect v4 / effect-smol TypeScript patterns (repo-oriented; imported from `projects/opencode/.opencode/skills/effect`).
 - `Skills/external/unslop/SKILL.md` — redesign AI-looking UI into a designed interface; includes references/images/scripts (CC-BY-4.0; imported from `projects/TheOdinProject/.opencode/skills/unslop`).
 - `Skills/external/code-quality/SKILL.md` — code quality report for an `orchestrator/` folder using `npm run check:all` (frontmatter name `orchestrator-code-quality`; imported from `projects/job-ops/.opencode/skills/code-quality`).
-- `Skills/external/frontend-design/SKILL.md` — distinctive, production-grade frontend design; includes reference docs (imported from `projects/job-ops/.agents/skills/frontend-design`).
+- `Skills/external/frontend-design/SKILL.md` — Anthropic Frontend Design: distinctive, intentional visual design guidance (aesthetic direction, typography, layout, copy, self-critique). Imported from `anthropics/skills` (`skills/frontend-design` @ `719bc4d`; Apache-2.0, `LICENSE.txt`).
+- `Skills/external/ui-ux-pro-max/SKILL.md` — UI/UX design intelligence for web/mobile/desktop with searchable local data/scripts (styles, palettes, typography, UX rules, icons, charts, stacks) and design-system generation; includes `data/`, `references/`, `scripts/`. Imported from `nextlevelbuilder/ui-ux-pro-max-skill` (`.claude/skills/ui-ux-pro-max` @ `990fab9`; MIT, `LICENSE`).
 - `Skills/external/design-principles/SKILL.md` — precise, minimal design system for dashboards/admin UIs (imported from `projects/job-ops/.codex/skills/design-principles`).
 
 ### `personal/` — user-authored skills
