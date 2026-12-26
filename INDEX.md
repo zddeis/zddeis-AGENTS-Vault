@@ -74,9 +74,12 @@ Local profiles:
 - `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
 - `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.
 - `Skills/vault/agent-orchestrator/SKILL.md` — multi-agent orchestration: when invoked, acts as lead and runs Lead → Workers → Reviewer → Integrate/Verify (spawns scoped workers with project/context, fresh read-only review, verification; prompts in `references/prompts.md`).
+- `Skills/vault/feature-video/SKILL.md` — capture/record a verified short demo video of a requested feature (implement it first if missing) with Playwright/ffmpeg/screen/CLI recipes in `references/recipes.md` and `scripts/capture-web.mjs`; returns an embeddable video path.
+- `Skills/vault/git-commit/SKILL.md` — commit current repo changes following the Git rules + commit-message format: review diffs, exclude secrets/local-only/generated files, run checks, stage intended paths, create commit, report; no push or history rewrite.
+- `Skills/vault/git-commit-push/SKILL.md` — same safe commit workflow plus push the current branch safely: inspect upstream/divergence, push without force, stop on rejection, verify sync.
 - `Skills/vault/github-distribution/SKILL.md` — audit a project's docs/code and make it GitHub-ready for public distribution: select only applicable README/license/CI/releases/packages/Pages/security/community features, present list, ask user approval before implementing + settings checklist (catalog in `references/github-features.md`, templates in `references/templates.md`).
 - `Skills/vault/url-open/SKILL.md` — open an http(s) URL in the user's default browser via detached `xdg-open`.
-- `Skills/vault/vaultboard/SKILL.md` — operate VaultBoard boards/nodes/sidebar/docs via CLI, command API, or stdio MCP; prerequisites, ops/validation rules, workflow, safety, verification.
+- `Skills/vault/vaultboard/SKILL.md` — operate VaultBoard boards, nodes, markdown panels, dockable/floating workspace widgets, embeds/assets, vault docs, and live updates via CLI, HTTP/WebSocket API, or 20-tool stdio MCP; prerequisites, ops/validation rules, workflow, safety, verification.
 
 ### `external/` — imported / third-party skills
 

@@ -13,6 +13,8 @@ Shared tool documentation for Git usage across personal projects and this vault.
 
 See [commit-messages.md](commit-messages.md) for the required format, types, scopes, and examples.
 
+Skills: `git-commit` (commit only) and `git-commit-push` (commit + push safely) follow this guide and the rules below.
+
 Journal format:
 
 ```text
