@@ -49,17 +49,18 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 
 ### Guides (on demand)
 
-- `Docs/guides/project-documentation.md` — project documentation architecture guide (tree, scale tiers, decision records, runbooks, big-project patterns).
+- `Docs/guides/project-documentation.md` — project documentation guide (no tiers or intended structure; flexible single-file/folder profiles, doc quality, optional starters).
 - `Docs/guides/agent-swarm-coordination.md` — multi-agent swarm guide (roles, messaging vs file bus, doc ownership, locks, handoff/conflict handling).
 
 ### Projects (on demand)
 
-Two supported forms (personal profiles are local-only and gitignored):
-- **Single file:** `Docs/projects/<Project>.md` — small projects; template `Docs/projects/_TEMPLATE.md`.
-- **Folder:** `Docs/projects/<Project>/README.md` — entry point/index for larger projects, plus topic `.md` files in the folder; template `Docs/projects/_TEMPLATE/`.
+Two supported layouts, freely chosen (personal profiles are local-only and gitignored; no tiers or required structure):
+- **Single file:** `Docs/projects/<Project>.md` — optional starter `Docs/projects/_TEMPLATE.md`.
+- **Folder:** `Docs/projects/<Project>/` — any Markdown files/subfolders; optional starter `Docs/projects/_TEMPLATE/`.
 
 Local profiles:
-- `Docs/projects/vault-board/README.md` — VaultBoard whiteboard workspace (L2 profile).
+- `Docs/projects/RoadBuilder.md` — RoadBuilder v2.0 Roblox Studio road-network plugin (single-file profile: build/MCP workflow, data catalogs, Editor Hub, gotchas).
+- `Docs/projects/vault-board/README.md` — VaultBoard whiteboard workspace (folder profile).
 
 ## Skills
 
@@ -69,10 +70,10 @@ Local profiles:
 
 - `Skills/vault/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
 - `Skills/vault/agent-panels/SKILL.md` — create/update/preview/remove HTML panels under `Panels/<Project>/<panel>/` (see `Panels/README.md`).
-- `Skills/vault/docs-import/SKILL.md` — import a source project's docs into `Docs/projects/<Project>/` at the right scale tier (L0/L1/L2).
-- `Skills/vault/docs-review/SKILL.md` — review a project's docs structure against the guide; report verdict + next action (read-only).
-- `Skills/vault/docs-promote/SKILL.md` — promote project docs to the next scale tier (single file → folder, split files, add layers only when needed).
-- `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, structure, links, duplication, staleness, and scannability.
+- `Skills/vault/docs-import/SKILL.md` — import a source project's docs into `Docs/projects/<Project>.md` or `Docs/projects/<Project>/` in a free-form single-file/folder layout (no tiers/required structure).
+- `Skills/vault/docs-review/SKILL.md` — review a project's docs for accuracy/usefulness/navigation/links (no tiers or required structure); report findings + next action (read-only).
+- `Skills/vault/docs-promote/SKILL.md` — Docs Restructure: split/merge/move/rename/add docs freely when the current layout stops fitting (no tiers or prescribed target structure; ID kept as `docs-promote`).
+- `Skills/vault/docs-refactor/SKILL.md` — refactor project docs for accuracy, links, duplication, staleness, clarity, and scannability (no tiers/required structure).
 - `Skills/vault/agent-orchestrator/SKILL.md` — multi-agent orchestration: when invoked, acts as lead and runs Lead → Workers → Reviewer → Integrate/Verify (spawns scoped workers with project/context, fresh read-only review, verification; prompts in `references/prompts.md`).
 - `Skills/vault/feature-video/SKILL.md` — capture/record a verified short demo video of a requested feature (implement it first if missing) with Playwright/ffmpeg/screen/CLI recipes in `references/recipes.md` and `scripts/capture-web.mjs`; returns an embeddable video path.
 - `Skills/vault/git-commit/SKILL.md` — current project repo: commit changes following the Git rules + commit-message format (review diffs, exclude secrets/local-only/generated files, run checks, stage intended paths, commit, report); no push or history rewrite.

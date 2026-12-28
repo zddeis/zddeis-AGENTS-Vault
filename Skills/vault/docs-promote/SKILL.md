@@ -1,43 +1,40 @@
 ---
-name: Docs Promote
-description: Promote a project's vault documentation to the next scale tier — single file to folder, add architecture/conventions/workflows, split long files into indexed folders, or add reference/decisions/runbooks only when real content exists. Use when project docs outgrow their current structure or the user asks to promote docs.
+name: Docs Restructure
+description: Restructure or expand a project's vault documentation without tiers or a prescribed target structure — split, merge, move, rename, or add docs/files freely while preserving content and links. Use when the current layout no longer fits, docs need a single-file/folder change, or the user asks to reorganize or expand project docs (skill ID docs-promote).
 ---
 
-# Docs Promote
+# Docs Restructure (docs-promote)
 
-Promote project documentation under `Docs/projects/` to the next scale tier without losing content.
+Restructure/expand project documentation under `Docs/projects/` when the current layout stops fitting. **There are no tiers and no intended target structure** — this skill is not a promotion ladder; the goal is a clearer layout for the project's actual content.
 
 Vault root: `~/projects/zddeis-AGENTS-Vault`
 
 ## Read first
 
-- `Docs/guides/project-documentation.md` — canonical tree, scale tiers, splitting rules.
+- `Docs/guides/project-documentation.md` — free-form docs guidance (no tiers/structure requirements).
 - `Docs/README.md` — Docs contract.
-- `Docs/projects/_TEMPLATE.md` and `Docs/projects/_TEMPLATE/` — target templates.
-- Current profile (`Docs/projects/<Project>.md` or `<Project>/README.md`) and linked files.
+- Current profile (`Docs/projects/<Project>.md` or any files under `Docs/projects/<Project>/`) and linked files.
+- `Docs/projects/_TEMPLATE.md` / `_TEMPLATE/README.md` only as optional starters (do not force them).
 
-## Promotion triggers
+## When to restructure/expand
 
-- **Single file → folder:** file exceeds ~150–250 lines, is hard to scan, or covers multiple distinct areas.
-- **Flat topic file → topic folder:** e.g. `architecture.md` > ~150–250 lines or multiple subsystems → `architecture/README.md` (index) + subsystem files.
-- **Add layers only when content exists:** `how-to/`, `reference/`, `decisions/`, `runbooks/`, `releases/`, `tutorials/`. Never create empty scaffold folders just to fill the tree.
-- Always keep `README.md` as the single entry point and index linking everything.
+- A file is long/hard to scan or covers unrelated topics → split it into any files/folders that fit.
+- Several tiny/overlapping files → merge or group them.
+- Single file needs its own folder, or a folder can be simpler as one file → convert freely.
+- New content area needs a new file/folder (add only when real content exists; no empty scaffolds).
+- Navigation needs an index/link section — use one only if it helps; no required `README.md` or filename set.
 
 ## Workflow
 
-1. If unsure whether to promote, run the `docs-review` skill first.
-2. Read the existing profile and outline the target structure:
-   - single-file → `Docs/projects/<Project>/README.md` (overview/index) + extract sections into `architecture.md`, `conventions.md`, `workflows.md` as needed.
-   - split a long topic file into `topic/README.md` + topic files.
-   - add deeper layer only if real content supports it.
-3. Preserve all existing content; move/adapt it into the target files (no loss). Keep `README.md` short; move details into linked files.
-4. Copy/adapt the relevant template files from `Docs/projects/_TEMPLATE/`; keep standard filenames.
-5. Update all links and references (inside docs, project `AGENTS.md` / `opencode.json` `instructions` paths if they pointed at the old file/folder). Remove the old single file after the new structure is verified (or move it during promotion).
-6. Do not add personal project profiles to the tracked vault `INDEX.md` unless the user asks (personal profiles are local-only/gitignored).
-7. Verify with `python3 scripts/validate.py`, check links/paths, and report the before → after file map.
+1. If unsure whether/what to change, run `docs-review` first (or include its checks).
+2. Read the existing docs and outline a practical target layout based only on their content and the project's needs — no standard tree, tier, or required filenames. Ask before large/destructive reorganizations or ambiguous choices.
+3. Move/split/merge/rename/add files freely while preserving all useful content; keep files reasonably scannable. No fixed filenames/folders are required; existing names are fine if they still make sense.
+4. Update every internal link and external reference (project `AGENTS.md` / README / `opencode.json` `instructions` paths) that pointed at moved/renamed files. Delete old files only after replacements are verified.
+5. Verify links/paths and run `python3 scripts/validate.py`.
+6. Report a before → after file map and verification results.
 
 ## Rules
 
-- No content loss; no secrets; no empty folders.
-- Follow the style/tool/MCP reference fields already in the profile.
-- Do not commit unless the user explicitly asks.
+- No tiers (no L0/L1/L2, no small/medium/large level), no target template/structure, no content loss, no empty folders/files.
+- Personal profiles are local-only/gitignored; don't add project names to tracked `INDEX.md` unless the user explicitly asks (follow `rule-project-docs.md` when creating profiles).
+- No secrets; do not commit unless the user explicitly asks.

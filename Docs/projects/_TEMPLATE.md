@@ -1,24 +1,14 @@
 # <Project Name>
 
-<!-- Single-file template (small projects). For larger projects copy Docs/projects/_TEMPLATE/ folder instead. -->
+<!-- Optional starter for a single-file profile. Project docs have no required structure or tiers; copy, adapt, or ignore this. -->
 
 - Path: `~/projects/<project>`
 - Status: <active / new / archived>
 - Purpose: <one-line description>
 
-## Stack and tooling
+## Notes
 
-- <language/runtime/build/test tools>
-
-## How to run and verify
-
-- Run:
-- Test:
-- Build / lint:
-
-## Conventions and gotchas
-
-- <things an agent must know before editing>
+<!-- Organize freely: add any sections/files that fit the project; keep links and facts accurate. -->
 
 ## Vault usage
 

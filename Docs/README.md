@@ -30,15 +30,15 @@ Reference knowledge shared across projects, plus per-project profiles.
 
 ### Project profiles (on demand)
 
-- Two supported forms, chosen by project size:
-  - **Single file (small projects):** `Docs/projects/<Project>.md`
-  - **Folder (larger projects):** `Docs/projects/<Project>/README.md` is the required overview/index entry point, plus as many topic files as needed (`architecture.md`, `conventions.md`, `docs.md`, `workflows.md`, ...). All are plain markdown inside that project's folder.
+- Two supported layouts, freely chosen and changed (not tiers; no prescribed structure):
+  - **Single file:** `Docs/projects/<Project>.md`
+  - **Folder:** `Docs/projects/<Project>/` — any Markdown files/subfolders; `README.md` is optional (if present it opens first; otherwise the first Markdown file is used). No required filenames or folder layout, and files may be added/moved/split/merged freely.
 - Name must match the project folder name (e.g. `CameraRotate`).
-- Not loaded globally. Read the profile when working in that project. For a folder profile, start at its `README.md` and follow links to topic files.
+- Not loaded globally. Read the profile when working in that project; if a folder profile has an entry file, start there and follow links.
 - To auto-load a project profile, add its path/glob to the project's `opencode.json` under `instructions`:
   - single file: `~/projects/zddeis-AGENTS-Vault/Docs/projects/<Project>.md`
   - folder: `~/projects/zddeis-AGENTS-Vault/Docs/projects/<Project>/*.md` (or list specific files)
-- Templates: `Docs/projects/_TEMPLATE.md` (single file) and `Docs/projects/_TEMPLATE/README.md` (folder entry).
+- Optional starter templates (not required): `Docs/projects/_TEMPLATE.md` and `Docs/projects/_TEMPLATE/README.md`.
 
 ## Add / change a doc
 

@@ -1,139 +1,36 @@
-# Project Documentation Architecture Guide
+# Project Documentation Guide
 
-Guide for personal project profiles under `Docs/projects/`. The same skeleton works at every scale: a small project stays one file, and a larger project adds files/folders without renaming or reorganizing what already exists.
+Personal project docs live under `Docs/projects/`. **There is no intended structure and there are no documentation tiers.** Organize docs however fits the project, and reorganize freely as the content changes.
 
 ## Core rules
 
-- `README.md` is always the single entry point; agents/readers start there and follow links.
-- Progressive disclosure: put identity, quick commands, and the doc map in `README.md`; push details into linked files.
-- Use the same filenames/vocabulary in every project; no ad-hoc `misc.md`/`notes2.md`.
-- One topic per file. Split a file into a folder (with `README.md` as index) when it exceeds ~150-250 lines or becomes hard to scan.
-- Link instead of duplicating; one fact lives in one place.
-- Mark generated content clearly and never hand-edit it; record the regeneration command.
-- Personal project docs are local-only and gitignored in the vault; templates stay tracked.
-- If a project auto-loads its docs in `opencode.json`, load `README.md` (optionally `workflows.md`), not the whole tree.
+- **Location:** `Docs/projects/<Project>.md` (single file) or `Docs/projects/<Project>/` (folder of Markdown files and subfolders). The name matches the project folder name.
+- **No required layout:** no required file names, folders, entry file, or template. Do not create empty folders/files just to look like an example. A folder may contain a `README.md` or any other Markdown files; a single file can stay a single file.
+- **No tiers:** there is no L0/L1/L2, small/medium/large, scale level, or promotion ladder. Change layout whenever it helps.
+- **Easy to navigate:** give readers/agents a clear way to find key facts; use headings, links, or an index file when useful. Split or merge files when it improves clarity/scannability; don't split for its own sake.
+- **One source of truth:** link instead of duplicating; one fact lives in one place; fix stale/conflicting info.
+- **Accuracy over volume:** record real paths, status, commands, and gotchas; verify against the project. Mark generated content clearly and record how to regenerate it.
+- **Local-only:** personal docs and templates are local-only/gitignored in the vault; templates stay tracked.
+- **Optional starters:** `Docs/projects/_TEMPLATE.md` and `Docs/projects/_TEMPLATE/README.md` are optional starting points, not requirements — copy, modify, or ignore them.
 
-## Canonical tree
+## How docs are discovered
 
-```text
-Docs/projects/<Project>/
-├── README.md                  # ALWAYS — entry point / dashboard
-│                              #   what/why/status, quick commands, doc map, vault usage
-│
-├── architecture.md            # GROW — how it works: modules, boundaries, data flow, invariants
-│   OR architecture/           # SCALE — replaces architecture.md when it gets long
-│   ├── README.md              #   overview + index of subsystem docs
-│   ├── overview.md
-│   ├── <subsystem>.md
-│   └── data-flow.md
-│
-├── conventions.md             # GROW — patterns, style, do/don't, gotchas
-├── workflows.md               # GROW — run, test, build, debug, release, verify
-│
-├── how-to/                    # SCALE — task-oriented recipes ("add X", "migrate Y")
-│   └── <task>.md
-│
-├── tutorials/                 # VERY LARGE — onboarding walkthroughs only when needed
-│   └── getting-started.md
-│
-├── reference/                 # SCALE / AS NEEDED
-│   ├── README.md              #   index of reference docs
-│   ├── api.md                 #   interfaces, contracts
-│   ├── data-model.md          #   schemas, entities, persistence
-│   ├── config.md              #   config keys, env vars, flags, tunables
-│   ├── external.md            #   dependencies, external links/constraints
-│   └── generated/             #   generated artifacts (never hand-edited)
-│
-├── decisions/                 # SCALE / AS NEEDED — numbered, immutable ADRs/RFCs
-│   ├── README.md              #   index + status overview
-│   └── 0001-<slug>.md         #   one decision per file
-│
-├── runbooks/                  # SCALE / AS NEEDED — repeatable operational/debug procedures
-│   ├── README.md              #   index
-│   └── <task>.md
-│
-└── releases/                  # VERY LARGE / AS NEEDED — version notes & migration guides
-    └── vX.Y.md
-```
+- The vault dashboard/docs viewer discovers both `Docs/projects/<Project>.md` and any Markdown files under `Docs/projects/<Project>/`.
+- In a folder profile, `README.md` (if present) is opened first; otherwise the first Markdown file is used.
+- To auto-load docs in a project's `opencode.json`, add the single file or a glob/list of files to `instructions`; prefer a small entry file rather than loading an entire doc tree.
 
-## Scale tiers
+## Writing project docs
 
-| Component | Small | Medium | Large | Very large / public |
-| --- | --- | --- | --- | --- |
-| Entry point | `README.md` | `README.md` | `README.md` | `README.md` + per-folder `README.md` indexes |
-| Architecture | Short section in `README.md` | `architecture.md` | `architecture/README.md` + subsystem files | Recursive subsystem folders + indexes; diagrams |
-| Conventions | Gotchas in `README.md` | `conventions.md` | `conventions.md` + subsystem notes | Split per subsystem/team as needed |
-| Workflows | Quick commands in `README.md` | `workflows.md` | `workflows.md` + `how-to/` | `how-to/` + `runbooks/` + `releases/` |
-| Reference | Links only | Links in `README.md` | `reference/README.md` + files | `reference/` + generated reference + versioning |
-| Decisions | None / inline | Inline notes | `decisions/README.md` + numbered ADRs | RFC/KEP-style process + archive + statuses |
-| Runbooks | None | None | `runbooks/` | `runbooks/` + ownership/on-call/escalation |
-| Tutorials | None | None | Optional | `tutorials/` |
-| Governance | None | None | Maybe `owners.md` | `OWNERS`/`CODEOWNERS`, CI docs/link checks, search |
+Cover what is useful for working on the project — for example identity/status/purpose, stack, run/test/build commands, conventions/gotchas, vault usage (skills, styles, tool docs, MCPs), and links to deeper notes. These are content prompts, not a required outline or file layout.
 
-Adopt only the layer that has real content. Do not create empty folders/templates just to fill the tree.
-
-## Standard file purposes
-
-- **`README.md`** — project identity (path, status, purpose), quick run/test/build commands, doc map links, vault usage (skills/rules/MCPs), current state/next steps.
-- **`architecture*.md`** — components, responsibilities, boundaries, data flow, invariants, failure modes, tradeoffs.
-- **`conventions.md`** — naming/style/patterns, do/don't rules, project-specific gotchas.
-- **`workflows.md`** — repeatable dev commands and verification steps (run, test, build, lint, debug, release).
-- **`how-to/<task>.md`** — task recipe with prerequisites, steps, verification.
-- **`tutorials/`** — sequential learning walkthrough for newcomers; only for large projects.
-- **`reference/`** — factual lookup material: APIs, schemas, config/env keys, external contracts; generated outputs under `reference/generated/`.
-- **`decisions/NNNN-<slug>.md`** — immutable decision record; supersede with a new record instead of editing history.
-- **`runbooks/<task>.md`** — operational procedure for deploy/rollback/recovery/incident/debug under pressure.
-- **`releases/`** — versioned release notes/migrations when the project has releases.
-
-## Decision record format (`decisions/NNNN-<slug>.md`)
-
-```markdown
-# NNNN <Title>
-
-- Status: proposed | accepted | superseded by NNNN | deprecated
-- Date: YYYY-MM-DD
-
-## Context
-<what problem/constraints forced a choice>
-
-## Decision
-<what was decided>
-
-## Consequences
-<positive, negative, follow-ups>
-```
-
-Decisions are immutable: changing course writes a new record and marks the old one superseded.
-
-## Runbook format (`runbooks/<task>.md`)
-
-```markdown
-# Runbook: <task>
-
-When to use:
-Stop conditions / warnings:
-Preconditions:
-Steps:
-1. <command / action>
-Verify:
-Rollback / recovery:
-Escalation / contacts:
-```
-
-## Big-project patterns (what large public repos do)
-
-- **Django docs** split by doc type: `intro/`, `topics/`, `howto/`, `ref/`, `internals/`, `releases/` — maps here to README/architecture+conventions/workflows+how-to/reference/decisions/runbooks/releases.
-- **Linux kernel `Documentation/`** uses ~89 domain folders (`admin-guide/`, `core-api/`, `driver-api/`, `filesystems/`, `arch/`, `process/`, ...) each with its own index — recursive `architecture/` folders with `README.md` indexes.
-- **Kubernetes** keeps `docs/` empty in the code repo, publishes user docs separately, and stores design decisions in `enhancements/keps/` grouped per SIG with numbered records + `OWNERS` — separate docs site/repo and governance/ownership at huge scale.
-- **Rust RFCs** archive 651+ numbered markdown files in a flat `rfcs/text/` folder — numbered immutable decision archive with a process.
+Use your own topic files/folders whenever they make sense (or a single file when they don't). No particular filename, folder name, or document format is required.
 
 ## Adoption checklist
 
-1. Start with `Docs/projects/_TEMPLATE.md` for small projects or `Docs/projects/_TEMPLATE/` for projects already needing structure.
-2. Keep `README.md` as the only required file and link every other doc from it.
-3. Add `architecture.md`, `conventions.md`, `workflows.md` when details stop fitting in README.
-4. Promote a long file to a folder with a `README.md` index; add `how-to/`, `reference/`, `decisions/`, `runbooks/`, `releases/` only when real content exists.
-5. For very large projects add per-folder indexes, ownership metadata, generated reference handling, versioning, and CI/link validation; split docs into a separate site/repo if needed.
-6. Keep the vault `INDEX.md` pointing to the project entry point (`<Project>.md` or `<Project>/README.md`) and run `python3 scripts/validate.py`.
-7. Multi-agent / swarm work on shared docs: see `Docs/guides/agent-swarm-coordination.md`.
-8. For docs work: use `docs-import` (bring a project's docs into the vault at the right tier), `docs-review` (audit/verdict), `docs-promote` (advance scale tier), `docs-refactor` (cleanup/accuracy/links).
+1. Follow `Rules/rule-project-docs.md` (ask before creating docs; create once approved).
+2. Start with a single file or folder — whichever fits the content. Use `_TEMPLATE.md`/`_TEMPLATE/README.md` only if helpful.
+3. Organize files however makes sense; keep links working and facts accurate.
+4. Keep personal profiles local-only; update `INDEX.md` per `rule-project-docs.md`.
+5. Run `python3 scripts/validate.py`.
+6. Multi-agent/swarm work on shared docs: see `Docs/guides/agent-swarm-coordination.md`.
+7. Docs work: use `docs-import` (bring source docs into the vault in any layout), `docs-review` (audit accuracy/usefulness/navigation), `docs-promote` (restructure/expand when the current layout stops fitting), `docs-refactor` (cleanup/accuracy/links). All are tier-free and structure-free.

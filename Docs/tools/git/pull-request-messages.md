@@ -64,10 +64,10 @@ Omit scope if none fits.
 feat(skills): add docs-import vault skill
 
 ## Why
-Projects need a repeatable way to bring their docs into the vault at the right scale.
+Projects need a repeatable way to bring their docs into the vault in a free-form layout.
 
 ## What
-- Add `Skills/vault/docs-import/SKILL.md` (inventory, L0/L1/L2 tier choice, translation, provenance, source map)
+- Add `Skills/vault/docs-import/SKILL.md` (inventory, single-file/folder layout choice, translation, provenance, optional source map)
 - Wire `docs-import` into `INDEX.md`, the project-docs guide, and `agent-vault` routing
 
 ## Checks

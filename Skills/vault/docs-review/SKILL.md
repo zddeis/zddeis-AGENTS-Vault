@@ -1,34 +1,34 @@
 ---
-name: Docs Structure Review
-description: Review a project's vault documentation profile against the project documentation guide, report structure/accuracy/scale findings, and recommend whether to keep, expand, promote, or refactor it. Use when the user asks to review/audit project docs or decide the next documentation step.
+name: Docs Review
+description: Review a project's vault documentation for accuracy, usefulness, links, duplication, stale/conflicting content, and navigation fit — with no tiers or required structure. Reports findings and recommends whether to keep, refactor, restructure/expand, or fix. Use when the user asks to review/audit project docs.
 ---
 
-# Docs Structure Review
+# Docs Review
 
-Read-only review skill for personal project documentation under `Docs/projects/`.
+Read-only review skill for personal project documentation under `Docs/projects/`. **There are no tiers and no intended structure** — judge docs by whether they are accurate, findable, and useful, not by a template or scale level.
 
 Vault root: `~/projects/zddeis-AGENTS-Vault`
 
 ## Read first
 
-- `Docs/guides/project-documentation.md` — canonical documentation architecture, scale tiers, and rules.
-- `Docs/README.md` — Docs contract (single-file vs folder profiles, style/tool docs, local-only rules).
-- The project's profile: `Docs/projects/<Project>.md` or `Docs/projects/<Project>/README.md` (and linked files).
+- `Docs/guides/project-documentation.md` — free-form docs guidance (no tiers/structure requirements).
+- `Docs/README.md` — Docs contract (single-file or folder profiles, local-only rules).
+- The project's profile (`Docs/projects/<Project>.md` or any markdown under `Docs/projects/<Project>/`).
 - The project's `AGENTS.md` / README / actual code layout only as needed to verify accuracy.
-- `Docs/projects/_TEMPLATE.md` / `_TEMPLATE/`.
+- Optional starters: `Docs/projects/_TEMPLATE.md` / `_TEMPLATE/README.md` (not requirements).
 
 ## Process
 
 1. Locate the profile. If missing, report that and recommend creating one (per `rule-project-docs`) rather than creating it unasked.
-2. Read the profile and every file it links/contains. Note line counts, headings, links, and metadata.
-3. Review against the guide:
-   - **Entry point:** `README.md` exists, is short/scannable, states path/status/purpose, quick commands, doc map, vault usage.
-   - **Accuracy:** paths, stack, commands, status, links match reality; no stale/conflicting/duplicated facts.
-   - **Scale:** single file still small enough vs >~150–250 lines or hard to scan; folder split by topic when needed; `architecture/` split by subsystem if large.
-   - **Layers:** only real content exists (`architecture`, `conventions`, `workflows`, `how-to`, `reference`, `decisions`, `runbooks`, `releases`); flag missing high-value layer or empty/unneeded folders.
-   - **Hygiene:** broken links, naming (`<Project>.md` or `<Project>/README.md`), no secrets, `Style:` / `Tool docs:` / `MCPs:` references current, decisions immutable (superseded not edited).
+2. Read the profile and every markdown file it links/contains. Note headings, links, line counts, and metadata.
+3. Review for quality (not structure compliance):
+   - **Accuracy:** paths, stack, status, commands, config, links match the project; no stale/conflicting facts.
+   - **Usefulness/coverage:** key purpose, setup/run/test commands, constraints/gotchas, and vault usage are present when relevant; no unexplained placeholders left over from templates.
+   - **Navigation/scannability:** readers/agents can find what they need; headings and links make sense; an index/README exists only if it genuinely helps; long or hard-to-scan files may benefit from splitting/merging.
+   - **Duplication/consistency:** one source of truth; consistent terminology and links; no empty or obsolete files.
+   - **Hygiene:** broken links, secrets, stale references, generated content marked, local-only boundaries respected.
 4. Output:
-   - **Verdict:** OK / Expand / Promote / Refactor / Fix (primary recommendation).
-   - **Findings:** concise list by severity with file references.
-   - **Recommended next action:** exact promotion/refactor steps or "leave as is".
-5. Do not modify files unless the user explicitly asks; if changes seem needed, ask whether to apply them (for promotion/refactor, point to `docs-promote` / `docs-refactor` skills).
+   - **Verdict:** OK / Needs cleanup (refactor) / Needs restructure (promote/expand) / Missing.
+   - **Findings:** concise list by severity with file references; no findings against a preferred tree/names/tiers.
+   - **Recommended next action:** exact cleanup/restructure suggestions or "leave as is".
+5. Do not modify files unless the user explicitly asks; if changes are needed, ask whether to apply them (point to `docs-refactor` for cleanup or `docs-promote` for restructuring/expansion; both are tier-free).

@@ -22,7 +22,9 @@ Concise factual reference shared across projects.
 - <convention or tooling quirk>
 ```
 
-## Project profile — `Docs/projects/<Project>.md` (single file, small projects)
+## Project profile — `Docs/projects/<Project>.md` (single-file layout, optional)
+
+Project docs have no required structure or tiers. Start with any content that fits; `_TEMPLATE.md` is only an optional starter.
 
 ```markdown
 # <Project>
@@ -31,19 +33,8 @@ Concise factual reference shared across projects.
 - Status: <active / new / archived>
 - Purpose: <one-line description>
 
-## Stack and tooling
-
-- <language/runtime/build/test tools>
-
-## How to run and verify
-
-- Run:
-- Test:
-- Build / lint:
-
-## Conventions and gotchas
-
-- <things an agent must know before editing>
+## Notes
+<organize freely: commands, conventions, gotchas, links, etc.>
 
 ## Vault usage
 
@@ -55,19 +46,16 @@ Concise factual reference shared across projects.
 - Project `AGENTS.md` / config notes:
 ```
 
-## Project profile folder — `Docs/projects/<Project>/` (larger projects)
+## Project profile folder — `Docs/projects/<Project>/` (folder layout, optional)
 
-Copy `Docs/projects/_TEMPLATE/`; keep `README.md` as the overview/index linking every topic file:
+Any Markdown files/subfolders and names are allowed; no required entry file or tree. `README.md` and `_TEMPLATE/README.md` are optional starting points only:
 
 ```text
 Docs/projects/<Project>/
-├── README.md          # overview, quick facts, index of topic files, vault usage
-├── architecture.md    # modules, data flow, boundaries, gotchas
-├── conventions.md     # code style/naming/rules
-└── workflows.md       # run / test / build commands
+└── README.md    # optional; add/move/split/merge files and folders freely
 ```
 
-Topic files can be added/renamed/removed freely; keep `README.md` links and `INDEX.md` accurate.
+Topic files can be added/renamed/moved/removed freely; if a folder has `README.md`, the docs viewer opens it first, otherwise the first Markdown file.
 
 ## MCP guide — `MCPs/<id>/SETUP.md`
 

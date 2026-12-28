@@ -1,25 +1,14 @@
 # <Project Name>
 
+<!-- Optional starter for a folder profile. Project docs have no required structure or tiers; add/remove/rename any markdown files and folders, or ignore this README. -->
+
 - Path: `~/projects/<project>`
 - Status: <active / new / archived>
 - Purpose: <one-line description>
 
-This folder is the project profile for `<Project>`. Keep this `README.md` as the overview/index and split details into sibling markdown files as the project grows.
+## Notes
 
-## Contents
-
-- [Architecture](architecture.md)
-- [Conventions](conventions.md)
-- [How to run and verify](workflows.md)
-
-(Add/remove topic files as needed; list them here so agents can navigate.)
-
-## Quick facts
-
-- Stack / tooling:
-- Run:
-- Test:
-- Build / lint:
+<!-- Organize freely. Add topic files wherever they make sense and link them here if helpful. -->
 
 ## Vault usage
 
