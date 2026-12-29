@@ -59,8 +59,10 @@ Two supported layouts, freely chosen (personal profiles are local-only and gitig
 - **Folder:** `Docs/projects/<Project>/` — any Markdown files/subfolders; optional starter `Docs/projects/_TEMPLATE/`.
 
 Local profiles:
+- `Docs/projects/fps-test.md` — fps-test Roblox Studio FPS project (Rojo/Rokit setup, 007 First Light reference goal, MCPs, commands).
 - `Docs/projects/RoadBuilder.md` — RoadBuilder v2.0 Roblox Studio road-network plugin (single-file profile: build/MCP workflow, data catalogs, Editor Hub, gotchas).
 - `Docs/projects/vault-board/README.md` — VaultBoard whiteboard workspace (folder profile).
+- `Docs/projects/proj10k/README.md` — proj10k social-media journey project (folder profile: overview/status + `sprites.md` sprite pipeline and pose catalog).
 
 ## Skills
 
@@ -83,6 +85,7 @@ Local profiles:
 - `Skills/vault/git-vault-commit-push/SKILL.md` — vault repo commit + safe push: validate, commit, check upstream/divergence, push current branch without force, verify sync.
 - `Skills/vault/git-vault-pull/SKILL.md` — vault repo safe pull: fast-forward only, stops on dirty/diverged, then runs `scripts/validate.py` + `wire.py --check`.
 - `Skills/vault/github-distribution/SKILL.md` — audit a project's docs/code and make it GitHub-ready for public distribution: select only applicable README/license/CI/releases/packages/Pages/security/community features, present list, ask user approval before implementing + settings checklist (catalog in `references/github-features.md`, templates in `references/templates.md`).
+- `Skills/vault/tool-mcp-finder/SKILL.md` — recommend tools/services/APIs/SDKs and MCP servers for a planned project or vague need; checks vault + live config first, researches/verifies external options, evaluates fit/security/license/maintenance, states whether a real MCP exists, and returns a concise ranked recommendation (sources/rubric in `references/sources.md`).
 - `Skills/vault/url-open/SKILL.md` — open an http(s) URL in the user's default browser via detached `xdg-open`.
 - `Skills/vault/vaultboard/SKILL.md` — operate VaultBoard boards, nodes, markdown panels, dockable/floating workspace widgets, embeds/assets, vault docs, and live updates via CLI, HTTP/WebSocket API, or 20-tool stdio MCP; prerequisites, ops/validation rules, workflow, safety, verification.
 
@@ -104,7 +107,7 @@ Local profiles:
 
 - `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
 - `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
-- `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats.
+- `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats (live wiring project-scoped for `MxREA` and `fps-test`).
 - `MCPs/vaultboard/SETUP.md` — VaultBoard local stdio MCP (`agent/vaultboard_agent.py mcp`) recipe: OpenCode V2/legacy wiring, T3 registry (live wiring configured project-scoped for `vault-board`; OpenCode global unchanged), verification, caveats, removal.
 
 ## Panels

@@ -9,6 +9,7 @@ How Roblox Studio plugins are built from project files and installed into Studio
   - If tools are missing, run `rokit install` in the plugin project.
 - Plugin project files: `default.project.json`, `wally.toml`, `rokit.toml`, `src/`, `Packages/`.
 - Studio plugin destination: Vinegar/Wine prefix's `AppData/Local/Roblox/Plugins` (auto-detected by `install.sh`).
+- Rojo Studio plugin: install the release `Rojo.rbxm` matching the pinned CLI version into the Studio Plugins folder. `rojo plugin install` fails on Linux with "Your platform is not currently supported"; download `https://github.com/rojo-rbx/rojo/releases/download/v<version>/Rojo.rbxm` (currently v7.7.1) and copy it into the Vinegar Plugins folder.
 
 ## Script placement
 

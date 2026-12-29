@@ -4,11 +4,11 @@ REA (Reverse Engineer Anything) local stdio MCP server from `morluto/rea` / npm 
 
 ## Scope and status
 
-- Scope: reusable project-local (or global) MCP; currently configured in the MxREA project only.
+- Scope: reusable project-local (or global) MCP; currently configured in the `MxREA` and `fps-test` projects.
 - Official sources: `https://github.com/morluto/rea`, `https://rea.tools`, npm `rea-agents`.
 - MCP Registry name: `io.github.morluto/rea`.
 - Latest npm release at time of writing: `7.2.0` (pinned versions are recommended).
-- Current on this machine: `/home/zddeis/projects/MxREA/opencode.json` → `mcp.rea`, pinned to `rea-agents@6.8.0`; npx cache at `/home/zddeis/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents`.
+- Current on this machine: `/home/zddeis/projects/MxREA/opencode.json` and `/home/zddeis/projects/fps-test/opencode.json` → `mcp.rea`, pinned to `rea-agents@6.8.0`; npx cache at `/home/zddeis/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents`; T3 project-scoped registry entry `rea` configured for both projects.
 - There is only **one** MCP server in the REA repo (`rea`); other tools are providers/CLI commands, not separate MCP servers.
 
 ## Prerequisites
