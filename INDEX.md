@@ -72,6 +72,7 @@ Local profiles:
 
 - `Skills/vault/agent-vault/SKILL.md` — manage the vault: add/change/remove/import items and sections, keep indexes accurate, wire and validate.
 - `Skills/vault/agent-panels/SKILL.md` — create/update/preview/remove HTML panels under `Panels/<Project>/<panel>/` (see `Panels/README.md`).
+- `Skills/vault/question/SKILL.md` — reinforce `Rules/rule-question-mode.md`: for informational/status questions answer Yes/No first with a short current-state description, make no changes, and ask whether the user wants changes.
 - `Skills/vault/docs-import/SKILL.md` — import a source project's docs into `Docs/projects/<Project>.md` or `Docs/projects/<Project>/` in a free-form single-file/folder layout (no tiers/required structure).
 - `Skills/vault/docs-review/SKILL.md` — review a project's docs for accuracy/usefulness/navigation/links (no tiers or required structure); report findings + next action (read-only).
 - `Skills/vault/docs-promote/SKILL.md` — Docs Restructure: split/merge/move/rename/add docs freely when the current layout stops fitting (no tiers or prescribed target structure; ID kept as `docs-promote`).
@@ -105,6 +106,7 @@ Local profiles:
 
 ## MCPs
 
+- `MCPs/blender/SETUP.md` — Blender MCP (`mcp-for-blender`) live bpy bridge; project-local to `fps-test` (OpenCode + T3), addon in Flatpak Blender 5.3, loopback port 9876.
 - `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
 - `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
 - `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats (live wiring project-scoped for `MxREA` and `fps-test`).
