@@ -24,6 +24,7 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 - `Rules/rule-tool-docs.md` — read `Docs/tools/<tool>/` before setup/build/install; link tool docs from project profiles.
 - `Rules/rule-no-commits.md` — never `git commit`/rewrite history/push unless the user explicitly asks.
 - `Rules/rule-panel-style.md` — default panel style is the dashboard style (`Docs/styles/terminal-minimal-dark.md`); use another style only if the user/project picks one.
+- `Rules/rule-phone-fallback.md` — on the T3 `question` popup (or blocked question), schedule a 30s `phone-fallback` automation first so the `twilio-phone` MCP calls the user, collects the spoken/keypad answer, and answers the popup to continue work.
 
 ## Docs
 
@@ -103,11 +104,13 @@ Local profiles:
 ### `personal/` — user-authored skills
 
 - `Skills/personal/directory-strictness/SKILL.md` — tree map of a target directory labeled Strict / Partially strict / Fully open from governing contracts/validators.
+- `Skills/personal/effect-magnifier/SKILL.md` — add restrained, modern animations and interaction effects (motion thought process, timing budgets, React/scroll/typewriter pitfalls, verification) without AI slop.
 
 ## MCPs
 
 - `MCPs/blender/SETUP.md` — Blender MCP (`mcp-for-blender`) live bpy bridge; project-local to `fps-test` (OpenCode + T3), addon in Flatpak Blender 5.3, loopback port 9876.
 - `MCPs/browse/SETUP.md` — global browser MCP (`browse`, exposes the `browse:browse` MCP skill).
+- `MCPs/twilio-phone/SETUP.md` — local stdio phone MCP that places real calls via Twilio Programmable Voice (TTS + Gather speech/keypad Q&A); works from Portugal with a Twilio trial account.
 - `MCPs/roblox-studio/SETUP.md` — Roblox Studio MCP via Wine/Vinegar wrapper and dedicated prefix; generic per-project setup + T3 registry.
 - `MCPs/rea/SETUP.md` — REA (Reverse Engineer Anything) stdio MCP from `morluto/rea` / npm `rea-agents`; pinned-version wiring, Ghidra/Java env, verification and caveats (live wiring project-scoped for `MxREA` and `fps-test`).
 - `MCPs/vaultboard/SETUP.md` — VaultBoard local stdio MCP (`agent/vaultboard_agent.py mcp`) recipe: OpenCode V2/legacy wiring, T3 registry (live wiring configured project-scoped for `vault-board`; OpenCode global unchanged), verification, caveats, removal.
