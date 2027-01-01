@@ -1,98 +1,117 @@
 # Blueprint Schematic
 
 - **ID:** `blueprint-schematic`
-- **Vibe:** engineering blueprint / drafting sheet — cyan-white technical lines on deep blueprint blue, grid paper, callouts and sheet stamps
-- **Best for:** technical dashboards, status/spec pages, architecture/reference indices, tool/admin UIs, documentation maps
-- **Reference values are defaults:** adapt exact blue/grid density/font stack per platform; keep the drafting-sheet language.
+- **Vibe:** engineering blueprint / drafting sheet — cyan-white technical hairlines on deep blueprint blue, grid paper, callouts, sheet stamps and precise mono typography
+- **Fits:** any page type — SaaS dashboards, data/status pages, landing pages, docs/specs, settings, tables, overlays, mobile. This is a **visual base**, not a layout template.
+- **Reference values are defaults:** exact blue/grid/font/size values are recommended tokens; adapt per product while keeping the drafting-sheet language.
+- **Base-only rule:** this style defines visual attributes (blueprint palette, grid texture, hairline rules, technical typography, stamps/annotations as a surface treatment) only. Page layout/components come from the page's job — never copy the test panel layout or assume a fixed sheet/diagram structure.
 
-## 1. Core style (portable)
+## Fonts & assets
 
-- **Principles:**
-  - Drafting-sheet canvas: blueprint-blue ground with a fine grid (major + minor lines) or equivalent technical paper texture.
-  - Thin cyan/white hairlines: 1px solid frames and borders; dashed rules for secondary separations/annotation dividers.
-  - Schematic framing: outer sheet border with corner tick marks, figure labels (`FIG. 1 — ...`), sheet/drawing numbers, revision/approval stamps.
-  - Technical typography: monospace uppercase labels, letter-spaced headings, precise coordinates/codes (`A-01`); body remains compact and readable.
-  - Flat and precise: no shadows/gradients/cards; state is shown as stamped outlined labels, not color fills.
-- **Hierarchy:** bright cyan-white headings → light cyan body → muted steel-cyan metadata/paths → dashed borders for lower-priority groups.
-- **Density / spacing rhythm:** moderate compact technical spacing; ruled rows with consistent padding; section labels as figure annotations.
-- **Color roles:** canvas = blueprint blue; grid = translucent white lines; lines/text = cyan-white; muted = steel cyan; active/hover = brighter fill or dashed underline; danger hover = soft coral/red highlight only.
-- **Typography roles:** monospace for all labels/data; uppercase kicker/legend with wide tracking; page title uppercase; paths/codes small muted.
-- **Interaction & state:** hover row = faint cyan wash; title hover = dashed underline; buttons = outlined rectangular boxes that invert (light bg/dark text) on hover; focus = dashed border; closed/disabled = dashed stamp/muted.
-- **Do / Don't:**
-  - Do: grid paper, corner ticks, figure annotations, stamps, monospace uppercase, outlined buttons, dashed secondary rules.
-  - Don't: rounded cards, glossy gradients, drop shadows, colorful pills, decorative icons unrelated to drafting.
+- **System monospace stack only** — `ui-monospace, Menlo, Consolas, "Liberation Mono", monospace`; no bundled or proprietary fonts required.
+- No proprietary fonts, logos, images, or app-specific assets are included or required. Grids/frames/ticks/stamps are CSS/inline SVG; optional open-source mono webfonts (e.g. JetBrains Mono/IBM Plex Mono, SIL OFL 1.1) may be loaded by the product if desired.
+
+## 1. Visual foundation (portable)
+
+- **Color system:** deep blueprint-blue canvas with fine major/minor grid lines; cyan-white text/lines; steel-cyan muted metadata; translucent white/cyan hairlines for frames/rules; danger only as soft coral highlight paired with text; no brand rainbow.
+- **Typography system:** monospace for all labels/data; uppercase/letter-spaced technical headings and labels where appropriate; compact readable body; precise coordinates/codes; pair with tabular numerals. Use casing tracking sparingly on body copy.
+- **Spacing & density rhythm:** measured technical step scale (2–28px); tighten for dense technical data and open up for airy pages while keeping the grid/line-based precision.
+- **Surfaces, borders & elevation:** translucent blueprint-tinted surfaces over the grid; 1px solid cyan-white frames/borders; dashed rules for secondary divisions/annotations; flat only — no rounded cards, drop shadows, glossy gradients, or glass blur.
+- **Shape, texture & imagery:** square/sharp corners; blueprint blue grid (80px major + 16px minor lines); optional corner tick marks, drawing numbers, figure labels (`FIG. 1 — ...`) and revision/approval stamps as annotations on components or containers; technical line icons/diagrams; no decorative icons unrelated to content.
+- **Motion & interaction states:** restrained/fast (~120–160ms ease-out): row hover faint cyan wash, title hover dashed underline, buttons invert (light bg/dark text) on hover/focus, focus uses visible dashed/bright border, disabled/closed uses muted/dashed stamp; respect reduced-motion.
+- **Tone / Do & Don't:**
+  - Do: blueprint blue grid, cyan-white hairlines, dashed secondary rules, mono uppercase/technical labels, bits of diagram language (figure/annotation/stamp) applied to components, outlined/inverting controls, flat precision.
+  - Don't: rounded cards, shadows/gradients, glossy glass, colorful pill fills, or unrelated decorative icons.
 
 ## 2. Tokens (recommended defaults)
 
 | Role | Default | Notes / adapt |
 | --- | --- | --- |
 | background | `#06345f` | deep blueprint blue |
-| sheet tint | `rgba(3, 42, 78, .42)` | main sheet fill over grid |
+| sheet/surface tint | `rgba(3,42,78,.42)` | translucent container fill (optional) |
+| surface-solid | `#0a3a66` | fallback over grid |
 | grid major | `rgba(255,255,255,.07)` | 80px grid lines |
 | grid minor | `rgba(255,255,255,.03)` | 16px grid lines |
 | text | `#d9f3ff` | primary cyan-white |
-| text-strong | `#f2fbff` | titles/hover |
-| muted | `#8fc6e6` | labels/legend/footer |
-| path/meta | `#7fb2d0` | paths/annotations |
-| border | `rgba(217,243,255,.55)` | sheet/frames/controls |
-| border-soft | `rgba(217,243,255,.4)` | inner frames |
-| danger-hover-bg | `#ffb4a8` | destructive hover |
-| danger-hover-text | `#5a130a` | on danger hover |
-| font | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | platform mono |
-| border width | `1px` | hairlines; 2px only on active/focus |
-| stamp/box padding | `2–10px` | compact |
+| text-strong | `#f2fbff` | headings/hover |
+| muted | `#8fc6e6` | labels/legend/secondary |
+| path/meta | `#7fb2d0` | paths/annotations/captions |
+| border | `rgba(217,243,255,.55)` | frames/controls/rules |
+| border-soft | `rgba(217,243,255,.4)` | inner frames/secondary rules |
+| border-dash | `rgba(217,243,255,.35)` | dashed secondary separators |
+| accent-highlight | `rgba(217,243,255,.08)` | hover/selected wash |
+| danger-hover-bg / text | `#ffb4a8` / `#5a130a` | destructive hover only |
+| success / warning | `#b9f6d0` / `#ffe29a` | optional semantic text only |
+| spacing | `2, 6, 10, 14, 20, 28` px | precise; scale up for airy pages |
+| radius | `0` | square/sharp corners |
+| borders | `1px`; `2px` active/focus | hairlines; dashed for secondary |
+| font-mono | `ui-monospace, Menlo, Consolas, "Liberation Mono", monospace` | all UI/data |
+| type-display | `clamp(26px, 4vw, 52px)` / 600 / 1.05 / `0.06em` uppercase | large headings; scale to the page hierarchy |
+| type-h2 | `13–18px` / 600 / uppercase / `0.1em` | section headings |
+| type-body | `12.5–14px` / 400 / 1.5 | technical readability |
+| type-label | `10–11px` / 600 / uppercase / `0.1em` | figure labels/stamps/meta |
+| motion | `120–160ms ease-out` | hover/focus/selection only |
 
-## 3. Platform recipes (reference, optional)
+## 3. Applying to any page type (token-level guidance, not layouts)
+
+- **SaaS dashboards / data apps:** apply the grid background, translucent surface tint, hairline borders/dashed separators, mono/uppercase labels, stamped status labels and optional figure annotations.
+- **Landing / marketing:** scale display type/whitespace up while keeping the grid, hairline frames, technical annotations and precise line-art diagrams.
+- **Docs / content / editors:** high-contrast cyan-white body on blueprint blue, ruled headings/tables, dashed callouts, framed code surfaces; keep body copy readable without over-uppercasing.
+- **Settings / forms / auth:** use tinted inputs with 1px borders, dashed focus outlines, inverting button styling and stamp-like validation/status labels paired with text/icon.
+- **Tables / lists / feeds:** use hairline/dashed rules, faint cyan hover wash, uppercase tracked headers and optional reference codes.
+- **Overlays / modals / toasts / mobile:** use a blueprint-tinted surface over a dimmed grid backdrop, optional corner ticks, square corners, outlined controls and comfortable touch targets.
+- **Charts / media / illustrations:** cyan-white line work and axes, translucent fills, muted steel labels, brightness/dash patterns for data series (never a rainbow), paired with series labels.
+
+## 4. Platform recipes (reference, optional)
 
 ### Web / CSS
 
 ```css
+:root {
+  --blue: #06345f; --text: #d9f3ff; --strong: #f2fbff; --muted: #8fc6e6; --meta: #7fb2d0;
+  --line: rgba(217,243,255,.55); --line-soft: rgba(217,243,255,.4); --dash: rgba(217,243,255,.35);
+  --accent: #ffb4a8; --accent-ink: #5a130a;
+  --mono: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+}
 body {
-  color:#d9f3ff; font:12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background-color:#06345f;
+  margin: 0; color: var(--text); font: 12.5px/1.5 var(--mono); background-color: var(--blue);
   background-image:
     linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px),
     linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
-  background-size:80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 16px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
 }
-.sheet { max-width:920px; margin:0 auto; border:1px solid rgba(217,243,255,.55); padding:22px; background:rgba(3,42,78,.42); position:relative; }
-.sheet::before, .sheet::after { content:""; position:absolute; width:14px; height:14px; border:1px solid #d9f3ff; }
-.sheet::before { top:-5px; left:-5px; border-right:none; border-bottom:none; }
-.sheet::after { bottom:-5px; right:-5px; border-left:none; border-top:none; }
-h1 { letter-spacing:.16em; text-transform:uppercase; font-weight:600; }
-.row { display:grid; grid-template-columns:46px 1fr 150px 120px; gap:12px; padding:12px; border-bottom:1px dashed rgba(217,243,255,.35); }
-.btn { border:1px solid rgba(217,243,255,.55); background:transparent; color:#d9f3ff; text-transform:uppercase; font:inherit; padding:5px 7px; }
-.btn:hover { background:#d9f3ff; color:#06345f; }
+h1, h2, h3 { color: var(--strong); font-weight: 600; margin: 0 0 .4em; }
+h1 { text-transform: uppercase; letter-spacing: .16em; }
+h2, h3 { text-transform: uppercase; letter-spacing: .1em; }
+a { color: var(--text); text-decoration: none; }
+a:hover, a:focus-visible { color: var(--strong); text-decoration: underline dashed; text-underline-offset: 3px; }
+input, select, textarea, button { font: inherit; color: var(--text); background: rgba(3,42,78,.42); border: 1px solid var(--line-soft); border-radius: 0; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 1px dashed var(--strong); outline-offset: 2px; }
+button:hover { background: var(--text); color: var(--blue); border-color: var(--text); }
+button.danger:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* Optional utilities: .framed { border:1px solid var(--line); background:rgba(3,42,78,.42); } .stamp { border:1px solid var(--line-soft); padding:2px 6px; text-transform:uppercase; letter-spacing:.08em; } */
 ```
 
 ### Terminal / TUI
 
-- Use ASCII/box-drawing sheet frames with corner ticks; label sections `FIG. 1`, `FIG. 2`.
-- Show columns `CODE | NAME | STATE | ACTIONS`; dashed horizontal rules for pending/closed items.
-- Invert colors for hover/selected row; use reverse video for stamps (`[SERVED]`, `[CLOSED]`).
+- ASCII/box-drawing rules and sheet frames, `FIG.` labels, aligned mono columns, dashed horizontal separators, bracketed state stamps (`[READY]`); bold/inverse instead of color.
 
 ### Native / desktop / mobile
 
-- Use a subtle grid canvas or paper texture; 1px borders; square corners; mono/system-condensed labels.
-- Keep corner ticks/figure labels on panels; buttons as outlined rectangles (invert on press/focus).
-- On touch, enlarge hit targets but preserve thin borders and uppercase labels; allow horizontal scroll for wide schematic rows.
+- Blueprint-blue textured/framed surfaces with 1px cyan-soft borders, square corners, mono uppercase labels, outlined rectangular controls; keep touch targets large; maintain high contrast; optional grid texture in page background.
 
-### Print / PDF / CLI
+### CLI / non-visual
 
-- PDF/print: cyan/blue monochrome on white or white on blueprint blue; crop marks, sheet numbers, revision stamps in corners.
-- CLI: `FIG. 1` headings, aligned monospace columns, `+--` frames, state stamps in brackets.
+- Plain mono columns/sections with `FIG.`-style labels, dashed rules and bracketed stamps; no color needed; pair state text with symbols.
 
-## 4. Scale adaptation
+## 5. Accessibility & adaptation
 
-- **Small / single sheet:** one framed sheet with header, legend, and a single list/drawing frame.
-- **Medium app:** multiple numbered `FIG.` sections/panels with shared sheet frame; toolbar as a schematic legend bar.
-- **Large / dense:** nested sub-sheets with callout labels/coordinates, sidebar index as table of contents/sheet list, legend/detail pane; keep hairline borders and grid legible.
-- **Accessibility:** maintain high contrast of cyan-white text on blue; don't rely on dashed borders alone for state—include text `served`/`closed`; visible dashed focus outline; scale mono text for readability.
-- **Invariants (keep everywhere):** blueprint blue ground + grid, cyan-white hairlines, dashed secondary rules, mono uppercase technical labels, sheet/figure annotations, outlined/inverting controls, stamps instead of pills.
-- **Flexible (adapt):** exact blue/grid size, font stack, spacing, row layout, panel nesting, print/color variations.
+- **Invariants (keep on every page):** blueprint blue grid, cyan-white hairlines, dashed secondary rules, mono technical/uppercase labels, flat sharp geometry, framed/annotation/stamp language, outlined/inverting controls.
+- **Flexible (adapt freely):** page layout/component mix, grid density, exact blue hues, frame/ticks usage, display scale, touch sizing, optional patterns instead of color for data series.
+- **Accessibility:** maintain high contrast cyan-white on blue; don't rely on dashed borders/color alone for state—include text/icon; visible dashed/bright focus outline; support zoom/reflow; avoid low-contrast `path/meta` for critical copy; respect reduced-motion.
 
 ## Usage prompt
 
-> Use `Docs/styles/blueprint-schematic.md` for the UI of this project/panel. Keep the blueprint drafting-sheet language (blue grid, cyan-white hairlines, mono uppercase labels, figure annotations, stamps), adapting tokens and platform recipe to the target stack.
+> Use `Docs/styles/blueprint-schematic.md` as a **base visual style only** — not a layout template. Design page structure/components for the page's job (dashboard, landing, docs, settings, table, overlay, etc.), then apply this style's blueprint blue grid, cyan-white hairlines, dashed secondary rules, mono uppercase technical typography, flat annotation/stamp surface treatments, outlined/inverting controls and restrained motion. Do not copy style test panel layouts, constrain page width/columns, require a fixed sheet structure, or add app-specific diagrams/assets.

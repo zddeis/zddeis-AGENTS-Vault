@@ -14,8 +14,8 @@ Use when a task involves building or maintaining project progress/control UIs in
 - `Panels/README.md` — layout, contract, create/update/remove guide, live data rules, interactive Python backend (`backend.py`) contract, API, safety limits.
 - `Panels/_TEMPLATE/` — starter copy for new panels (`index.html`, `data.json`, `backend.py`, auto-rendered actions UI + live logs).
 - `Panels/_EXAMPLES/component-gallery/index.html` — tracked reference page showing component patterns in the default style; reuse/adapt its snippets when building panels.
-- `Docs/styles/terminal-minimal-dark.md` — default panel style (the dashboard style; use another style only if the user/project picks one).
-- `Rules/rule-panel-style.md` — panel style rule (dashboard style is the default).
+- `Docs/styles/<style-id>.md` — visual style **base** (not a layout template). Default: `Docs/styles/terminal-minimal-dark.md`; choose another style only if the user/project picks one. Apply the style's tokens/typography/surfaces/controls/motion to the layout the page/panel needs; **never copy `Panels/Styles/` test swatch layouts** when applying a style.
+- `Rules/rule-panel-style.md` — panel style rule (dashboard style is the default; style docs are visual bases only).
 - The project's profile/docs for what to show.
 
 ## Quick workflow

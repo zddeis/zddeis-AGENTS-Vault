@@ -2,126 +2,104 @@
 
 - **ID:** `terminal-minimal-dark`
 - **Vibe:** minimal dark monospace terminal-style UI — TUI-inspired, content-first, flat and quiet
-- **Best for:** panels/dashboards, admin lists, status pages, progress lists, CLI/TUI, dense tool UIs
-- **Reference values are defaults:** hex values/sizes below are recommended tokens, not hard rules; adapt per platform while keeping the core style and color/type roles.
+- **Fits:** any page type — SaaS dashboards, data tables, admin/settings pages, landing pages, docs, forms, status pages, CLI/TUI views. This is a **visual base**, not a layout template.
+- **Reference values are defaults:** hex values/sizes below are recommended tokens, not hard rules; adapt per product while keeping the visual identity.
+- **Base-only rule:** this style defines monochrome hierarchy, typography, surfaces/borders, density, states, and restraint. Page layout/structure/components come from the page's job — never copy the test panel layout or build specific page skeletons from this doc.
 
-## 1. Core style (portable)
+## Fonts & assets
 
-- **Principles:**
-  - Monochrome dark, near-black canvas; gray text hierarchy carries emphasis instead of color.
-  - Content-first, minimal chrome: no cards, shadows, gradients, glossy badges, or decorative panels.
-  - Flat, bordered structure: thin 1px lines separate rows/sections; spacing defines groups.
-  - Terminal feel: monospace typography, compact density, lowercase muted labels, icon-only actions.
-  - Restraint: color is reserved for meaning (e.g. destructive hover/focus/error), never decoration.
-- **Hierarchy:** strong text (`#f4f4f4`) for titles/active; body (`#d4d4d4`/`#e5e5e5`); muted (`#737373`) for labels/status; subtle (`#525252`) for counts.
-- **Density / spacing rhythm:** compact list rows (~7–10px vertical padding, 10px gap); larger gaps (14–24px) only between sections/header. Prefer fewer borders over nested boxes.
-- **Color roles:**
-  - canvas/background → default near-black
-  - surface (inputs/secondary controls) → slightly lifted dark
-  - text / text-strong → readable grays
-  - muted / subtle → secondary labels/counts
-  - border-subtle → rows/dividers; border-control → inputs/buttons; border-focus/hover → brighter gray
-  - semantic: `danger` for destructive hover/focus/error only; optional `accent`/status colors only if function requires (never decorative gradients)
-- **Typography roles:**
-  - Monospace for UI text, labels, data, code.
-  - Page title: modest size, semibold; section headings: small, muted, lowercase.
-  - Status/metadata labels: smaller (11–12px), muted; no ALL-CAPS shouting or letter-spaced eyebrow pills.
-- **Interaction & state:**
-  - Links/titles: same color as body; underline + brighter text on hover/focus.
-  - Icon buttons: 1px border, transparent fill, muted icon; hover/focus brightens border/text; destructive hover uses danger color.
-  - Inputs: simple border + dark surface; focus brightens border (no glow/ring decoration).
-  - Keyboard/focus must be visible on every platform; don't rely only on color.
-- **Do / Don't:**
-  - Do: monospace, near-black, gray monochrome, flat rows with 1px borders, compact density, icon-only SVG/vector actions, lowercase labels.
-  - Don't: cards/panels, box shadows, gradients, pill badges, bright accents, non-monospace UI text, nested boxes.
+- **System monospace stack only** — `ui-monospace, Menlo, Consolas, "Liberation Mono", monospace`; no bundled or proprietary fonts required.
+- No proprietary fonts, logos, images, or app-specific assets are included or required. Icons/diagrams are inline SVG/CSS; optional open-source mono webfonts (e.g. JetBrains Mono, SIL OFL 1.1) may be loaded by the product if desired.
+
+## 1. Visual foundation (portable)
+
+- **Color system:** near-black canvas; slightly lifted dark surfaces for inputs/secondary areas; neutral gray text hierarchy; hairline borders; color reserved for semantic meaning (danger/error/focus or an optional functional accent), never decoration. Prefer grayscale emphasis (weight/brightness/rules) over hue.
+- **Typography system:** monospace everywhere; modest semibold titles; small muted labels (sentence/lowercase, no ALL-CAPS shouting or tracked eyebrow pills); body 13–14px with compact line-height; tabular numerals for data. Use brightness/weight, not multiple fonts, for hierarchy.
+- **Spacing & density rhythm:** compact 4/7/10/12/20/22/28px step scale; tighten spacing in dense regions and open it up for airy pages while keeping the monochrome flatness.
+- **Surfaces, borders & elevation:** flat fills + 1px borders; no drop shadows, gradient washes, glass, or elevated cards. Group content with top/bottom rules or simple bordered surfaces when interaction demands; keep nesting minimal.
+- **Shape, texture & imagery:** near-square geometry (4px controls, 0px rows/sections); flat crisp iconography (inline SVG); charts/imagery in monochrome with minimal 1px lines and semantic accents only when required.
+- **Motion & interaction states:** restrained and fast (~120–180ms ease-out) or none; hover/focus brightens text/border, links underline, inputs brighten border, focus is always visible (bright border or outline); disabled lowers opacity/contrast; destructive hover/error uses danger color only. Respect reduced-motion (disable non-essential transitions).
+- **Tone / Do & Don't:**
+  - Do: monochrome grays, near-black canvas, flat 1px rules, compact mono typography, muted lowercase labels, icon-only controls where appropriate, visible keyboard focus, subtle semantic color.
+  - Don't: cards with shadows, gradients, glossy pills, multiple brand hues, non-monospace UI fonts, nested boxes, decorative noise, or app-specific dashboard layouts/imagery.
 
 ## 2. Tokens (recommended defaults)
 
 | Role | Default | Notes / adapt |
 | --- | --- | --- |
 | background | `#0a0a0a` | near-black canvas |
-| surface | `#111111` | inputs/secondary control background |
-| text | `#d4d4d4` | body; links/titles can use `#e5e5e5` |
-| text-strong | `#f4f4f4` | headings/hover |
-| muted | `#737373` | labels/status |
-| subtle | `#525252` | counts/secondary metadata |
+| surface | `#111111` | inputs/secondary controls/insets |
+| surface-2 | `#141414` | optional hover/secondary row |
+| text | `#d4d4d4` | body |
+| text-strong | `#f4f4f4` | titles/hover/focus |
+| muted | `#737373` | labels/secondary |
+| subtle | `#525252` | counts/captions |
 | border-subtle | `#222222` | row/section dividers |
-| border-control | `#333333` | inputs/icon buttons |
-| border-focus | `#666666` | hover/focus border |
-| danger | `#f87171` | destructive hover/error text |
-| danger-border | `#7f1d1d` | destructive hover border |
-| spacing | `4, 7, 10, 12, 20, 22, 28` px | compact rhythm; scale proportionally on non-web |
-| radius | `4px` controls, `0` rows | square-ish; adapt per platform |
-| borders | `1px` | thin dividers/controls |
-| font-mono | `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` | use platform mono if unavailable |
+| border-control | `#333333` | inputs/buttons |
+| border-focus | `#666666` | hover/focus edge |
+| accent (optional functional) | `#a3a3a3` | monochrome emphasis; use color only if semantics need it |
+| success / warning | `#86efac` / `#fbbf24` | optional functional status only |
+| danger / danger-border | `#f87171` / `#7f1d1d` | destructive/error/focus only |
+| spacing | `4, 7, 10, 12, 20, 22, 28` px | compact; scale up for airy pages |
+| radius | `4px` controls, `0` rows/sections | square-ish |
+| borders | `1px` | rules/controls |
+| font-mono | `ui-monospace, Menlo, Consolas, "Liberation Mono", monospace` | all UI/data |
+| type-display | `clamp(22px, 3vw, 40px)` / 600 / 1.15 | large headings; scale to the page hierarchy |
+| type-h2 | `13–18px` / 500–600 / 1.3 | section heading |
+| type-body | `13–14px` / 400 / 1.5 | compact UI/data |
+| type-label | `11–12px` / 400–500 | muted labels/meta |
+| motion | `120–180ms ease-out` | state changes only; respect reduced motion |
 
-## 3. Platform recipes (reference, optional)
+## 3. Applying to any page type (token-level guidance, not layouts)
+
+- **SaaS dashboards / data apps:** apply the `surface`/`border-subtle` tokens, muted labels, compact type and tabular numerals; reserve semantic accent for meaningful state.
+- **Landing / marketing:** scale display type and whitespace up while keeping the flat monochrome palette, 1px rules and monochrome graphics.
+- **Docs / content / editors:** use 13–15px body type with relaxed line-height, muted headings, inline code surfaces and underlined links; keep hierarchy quiet.
+- **Settings / forms / auth:** use `surface` controls with `border-control`, brighter focus border/outline, muted labels, and inline danger text + icon.
+- **Tables / lists / feeds:** use compact density, `border-subtle` separators, subtle hover brightening, and muted text/icon status.
+- **Overlays / modals / toasts / mobile:** use flat `background`/`surface` fills with a 1px border, 4px control radius, visible focus and comfortable touch targets.
+- **Charts / media:** use monochrome lines/areas, `border-subtle` grids/axes, muted labels, and semantic accent only where data meaning requires; treat imagery monochrome or low-saturation when appropriate.
+
+## 4. Platform recipes (reference, optional)
 
 ### Web / CSS
 
 ```css
-/* Reference implementation for a small admin/list page. Tokens may be overridden. */
-body {
-  margin: 0; padding: 28px 20px;
-  background: #0a0a0a; color: #d4d4d4;
-  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+:root {
+  --bg: #0a0a0a; --surface: #111111; --text: #d4d4d4; --strong: #f4f4f4;
+  --muted: #737373; --subtle: #525252; --rule: #222222; --control: #333333; --focus: #666666; --danger: #f87171;
+  --mono: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --radius-control: 4px; --space: 4px;
 }
-main { max-width: 760px; margin: 0 auto; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-h1 { margin: 0; font-size: 15px; font-weight: 600; color: #f4f4f4; }
-.sub { color: #737373; font-size: 12px; margin-top: 2px; }
-input[type="search"] {
-  font: inherit; color: #e5e5e5; background: #111; border: 1px solid #333;
-  border-radius: 4px; padding: 5px 8px; width: 200px; outline: none;
-}
-input[type="search"]:focus { border-color: #666; }
-input[type="search"]::placeholder { color: #666; }
-h2 { font-size: 12px; font-weight: 500; color: #737373; margin: 20px 0 6px; }
-.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #222; }
-.item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #222; }
-.name { flex: 1; color: #e5e5e5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.name { text-decoration: none; }
-a.name:hover { color: #fff; text-decoration: underline; }
-.state { font-size: 11px; color: #737373; }
-.actions { display: flex; gap: 4px; }
-.icon {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; padding: 0; border: 1px solid #333; border-radius: 4px;
-  background: transparent; color: #a3a3a3; cursor: pointer; text-decoration: none;
-}
-.icon:hover { color: #f4f4f4; border-color: #666; }
-.icon.danger:hover { color: #f87171; border-color: #7f1d1d; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 var(--mono); }
+h1, h2, h3 { color: var(--strong); font-weight: 600; letter-spacing: -.01em; }
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { color: var(--strong); text-decoration: underline; }
+input, select, textarea, button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius-control); }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:hover { color: var(--strong); border-color: var(--focus); }
+button.danger:hover, .error { color: var(--danger); border-color: #7f1d1d; }
+/* Apply to whatever containers the page needs; no required layout classes. */
 ```
 
 ### Terminal / TUI
 
-- Use whitespace and thin box-drawing or horizontal rules for row separation; avoid nesting boxes.
-- Emphasize with bold/inverse/underline instead of color; use dim for muted labels/counts.
-- Keep aligned columns: title left, status next, actions right; truncate long titles with ellipsis.
-- If color is supported, reserve it for destructive/error/active states only.
+- Native expression: dim/bold/underline/inverse instead of color, aligned monospace columns, horizontal rules/blank lines; separate groups with whitespace, not nested boxes; status as plain text labels.
 
 ### Native / desktop / mobile
 
-- Use the platform monospace font (or a clean system sans only if required for accessibility) with the same size hierarchy.
-- Render lists as flat rows with 1px dividers; no elevated cards/shadows/rounded containers.
-- Icon buttons: ~26–32px on desktop; increase touch targets (~40–44px) on mobile while keeping icons 15–18px and thin borders.
-- Inputs: dark surface + 1px border; visible focus ring/border; placeholder muted.
-- Respect text scaling and high-contrast/accessibility settings; don't rely on red alone — pair with icon/label.
+- Near-black flat windows/sheets with 1px dividers, platform monospace or readable system fallback if needed, 4px control corners, no elevated shadows; increase touch targets without decorating; keep high-contrast focus and system text scaling.
 
 ### CLI / non-visual
 
-- Table/list columns: `name`, `state`, `actions`; plain-text state labels (`served`, `closed`).
-- Use indentation/blank lines instead of boxes; optional ANSI dim/bold/underline; red only for errors/destructive prompts.
+- Plain-text columns/rows with aligned mono output, blank line section separation, explicit text states, minimal ANSI dim/bold/underline; color only for errors/destructive prompts.
 
-## 4. Scale adaptation
+## 5. Accessibility & adaptation
 
-- **Small / single panel:** single column (max ~760px), one list, search input in header, row actions right.
-- **Medium app:** add top nav/tabs using the same 1px-bordered flat structure; reuse row/list/search primitives; keep sections separated by lines/whitespace, not cards.
-- **Large / dense:** sticky toolbar/filter bar, search + filters, virtualized/long lists; keep compact row density and monochrome hierarchy; use a single accent/semantic color only when it conveys state.
-- **Accessibility:** maintain readable contrast on near-black; visible focus; semantic state text/icons; respect reduced motion and OS text scaling.
-- **Invariants (keep on every platform):** monospace UI feel, near-black background, monochrome gray hierarchy, flat 1px lines, no cards/shadows/gradients, compact density, muted lowercase labels, restrained semantic color.
-- **Flexible (adapt):** exact hex values (respect platform contrast/themes), font stack, spacing scale, radius, touch target sizes, navigation layout, optional semantic accent.
+- **Invariants (keep on every page):** near-black canvas, monochrome gray hierarchy, monospace typography, flat 1px rules/controls (no cards/shadows/gradients), compact density where data is dense, muted labels, semantic color only.
+- **Flexible (adapt freely):** page layout/component mix, display type scale, asc/desc hierarchy, whitespace/density, optional functional accent hue, touch target sizing, whether borders or open whitespace separate groups.
+- **Accessibility:** maintain ≥4.5:1 contrast for essential text (don't use `subtle` for critical copy); clear visible keyboard focus; pair color-coded states with text/icons; support zoom/reflow; respect reduced-motion and high-contrast modes.
 
 ## Usage prompt
 
-> Use `Docs/styles/terminal-minimal-dark.md` for the UI of this project/panel. Keep its core style (dark monochrome monospace, flat bordered rows, compact density, no cards/shadows/gradients), adapt the tokens and platform recipe to the target stack.
+> Use `Docs/styles/terminal-minimal-dark.md` as a **base visual style only** — not a layout template. Design the page structure/components for the page's job (SaaS dashboard, landing, docs, settings, table, overlay, etc.), then apply this style's tokens: near-black canvas, monochrome grays, system monospace typography, flat 1px rules/controls, compact density, muted lowercase labels, minimal semantic color, visible focus and restrained motion. Do not copy style test panel layouts, constrain page width/columns, or build app-specific components.

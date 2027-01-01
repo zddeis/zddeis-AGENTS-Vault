@@ -34,9 +34,14 @@ Future sections are allowed: add a folder + contract, add the section to `vault.
 
 ### Style docs (on demand)
 
-- `Docs/styles/README.md` — style docs contract (add/change/remove/reference).
+Style docs are **visual bases for any page type** (dashboards, landing, docs, settings, tables, overlays, …) — **not** layout templates. Test panels under `Panels/Styles/` are comparison swatches only; never copy their fixed layout when applying a style to a real page.
+
+- `Docs/styles/README.md` — style docs contract (add/change/remove/reference, open assets/fonts, base-only rule).
 - `Docs/styles/terminal-minimal-dark.md` — reusable dark monospace design language (portable core + token defaults + Web/TUI/native/CLI recipes + scale/accessibility).
 - `Docs/styles/blueprint-schematic.md` — engineering blueprint/drafting-sheet style (grid blue ground, cyan hairlines, sheet/figure annotations, stamps, mono uppercase).
+- `Docs/styles/linear-ui.md` — Linear-style dark product UI measured from linear.app (near-black #08090a canvas, lifted #0f1011 8px surfaces with minimal borders, Inter 510/590 weights, 16px body, 9999px pills with layered detail, circular icon controls, restrained indigo; base visual style for any page type).
+- `Docs/styles/modern-professional.md` — crisp light enterprise SaaS base style (cool light canvas, white surfaces separated by luminance/spacing + minimal borders and subtle shadow, deep slate Inter hierarchy, restrained blue accent, semantic status tags, 6px/8px radii, 160ms interactions).
+- `Docs/styles/modern-professional-dark.md` — dark counterpart: deep slate canvas, elevated charcoal surfaces separated by luminance/spacing + minimal borders and subtle elevation, crisp ink Inter hierarchy, restrained blue accent, semantic status tags, 6px/8px radii.
 - Template: `Docs/styles/_TEMPLATE.md`.
 
 ### Tools (on demand)
